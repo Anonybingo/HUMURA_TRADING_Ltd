@@ -1,0 +1,37 @@
+# dependencies
+node_modules
+.pnpm-store
+
+# next / build output
+.next
+out
+build
+coverage
+*.tsbuildinfo
+next-env.d.ts
+
+# generated service worker (Serwist) - rebuilt on every `pnpm build`
+public/sw.js
+public/sw.js.map
+public/swe-worker-*.js
+public/workbox-*.js
+public/fallback-*.js
+
+# env files: only the example is committed
+.env
+.env.*
+!.env.example
+
+# local tooling
+.DS_Store
+.vercel
+.idea
+.vscode/*
+!.vscode/extensions.json
+npm-debug.log*
+pnpm-debug.log*
+
+# supabase CLI local state (the migrations and tests themselves are committed)
+supabase/.temp
+supabase/.branches
+supabase/.env
