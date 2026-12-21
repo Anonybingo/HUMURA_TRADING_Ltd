@@ -1,0 +1,53 @@
+# HUMURA platform - git attributes
+#
+# Line endings
+# ------------
+# The repository stores LF and checks out LF on every OS, including Windows with core.autocrlf=true.
+#   - bash scripts break on CRLF ("/usr/bin/env: 'bash\r': No such file or directory")
+#   - SQL migrations are applied byte for byte: CRLF changes dollar-quoted function bodies and every checksum
+# This file does not depend on the repository's hash algorithm (SHA-1 or SHA-256).
+* text=auto eol=lf
+
+# Forced explicitly (as well as by the catch-all above) so the intent survives if the catch-all ever changes
+*.sh    text eol=lf
+*.bash  text eol=lf
+*.sql   text eol=lf
+*.yml   text eol=lf
+*.yaml  text eol=lf
+*.toml  text eol=lf
+*.json  text eol=lf
+*.md    text eol=lf
+*.ts    text eol=lf
+*.tsx   text eol=lf
+*.mjs   text eol=lf
+*.css   text eol=lf
+
+# Windows-only launchers need CRLF
+*.bat   text eol=crlf
+*.cmd   text eol=crlf
+
+# Binary assets: never touched by line-ending or diff machinery
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.webp  binary
+*.avif  binary
+*.ico   binary
+*.woff  binary
+*.woff2 binary
+*.glb   binary
+*.ktx2  binary
+*.hdr   binary
+*.mp4   binary
+*.webm  binary
+*.pdf   binary
+*.zip   binary
+*.gz    binary
+*.wasm  binary
+
+# Generated: collapsed in GitHub diffs
+pnpm-lock.yaml linguist-generated=true
+
+# No Git LFS filters are used. Do not add `filter=lfs` entries until Git LFS has been verified
+# against SHA-256 repositories (not verified at the time of writing).

@@ -2,7 +2,7 @@
 -- Stock ledger, tier-priced catalogue, checkout (server-side pricing, idempotency, slots,
 -- mixed halal carts), reservation expiry and order visibility.
 begin;
-select plan(54);
+select plan(55);
 select tests.fixture();
 select tests.catalog_fixture();
 
@@ -31,7 +31,9 @@ select is((select (e ->> 'unit_price_rwf')::bigint from jsonb_array_elements(pub
             where e ->> 'sku' = 'ORD-BEEF-TOP'), 8000::bigint, 'a retail client is shown the retail price');
 select is((select count(*) from jsonb_array_elements(public.get_catalog()) e where e ->> 'sku' = 'ORD-BEEF-HID'),
   0::bigint, 'unpublished products are not in the catalogue');
-select is(jsonb_array_length(public.get_catalog('goat')), 0, 'the species filter narrows the catalogue');
+select is((select count(*) from jsonb_array_elements(public.get_catalog('goat')) e where e ->> 'species' <> 'goat'),
+  0::bigint, 'the species filter returns only that species');
+select ok(jsonb_array_length(public.get_catalog('beef')) > 0, 'the species filter keeps the matching products');
 select tests.authenticate_as('wholesale');
 select is((select (e ->> 'unit_price_rwf')::bigint from jsonb_array_elements(public.get_catalog()) e
             where e ->> 'sku' = 'ORD-BEEF-TOP'), 7000::bigint, 'a wholesale client is shown the wholesale price');

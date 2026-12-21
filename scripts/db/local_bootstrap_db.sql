@@ -56,7 +56,16 @@ create table auth.users (
   banned_until         timestamptz,
   deleted_at           timestamptz,
   is_anonymous         boolean not null default false,
-  is_sso_user          boolean not null default false
+  is_sso_user          boolean not null default false,
+  -- token columns exist (nullable, no default) on the real GoTrue table; seeds must set them to ''
+  confirmation_token         varchar(255),
+  recovery_token             varchar(255),
+  email_change_token_new     varchar(255),
+  email_change               varchar(255),
+  email_change_token_current varchar(255) default '',
+  phone_change               text default '',
+  phone_change_token         varchar(255) default '',
+  reauthentication_token     varchar(255) default ''
 );
 
 create table auth.identities (

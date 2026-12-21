@@ -49,9 +49,11 @@ begin
     raise exception 'HM_PIN_LOCKED' using errcode = '55000';
   end if;
   v_pin := public._random_pin();
+  insert into public.order_pin_secrets (order_id, pin_hash)
+  values (o.id, extensions.crypt(v_pin, extensions.gen_salt('bf', 10)))
+  on conflict (order_id) do update set pin_hash = excluded.pin_hash, created_at = now();
   update public.orders
-     set delivery_pin_hash = extensions.crypt(v_pin, extensions.gen_salt('bf', 10)),
-         delivery_pin_failed_attempts = 0
+     set delivery_pin_issued_at = now(), delivery_pin_failed_attempts = 0
    where id = o.id;
   -- plaintext leaves the database exactly once; re-issuing invalidates the previous PIN
   return jsonb_build_object('pin', v_pin, 'delivery_number', o.delivery_number);
@@ -70,9 +72,10 @@ begin
   select * into o from public.orders where id = p_order_id for update;
   if not found then raise exception 'HM_NOT_FOUND' using errcode = 'P0002'; end if;
   if o.delivery_pin_locked_at is null then raise exception 'HM_INVALID_STATE' using errcode = '55000'; end if;
-  -- clearing the hash forces the client to issue a fresh PIN
+  -- dropping the hash forces the client to issue a fresh PIN
+  delete from public.order_pin_secrets where order_id = o.id;
   update public.orders
-     set delivery_pin_locked_at = null, delivery_pin_failed_attempts = 0, delivery_pin_hash = null
+     set delivery_pin_locked_at = null, delivery_pin_failed_attempts = 0, delivery_pin_issued_at = null
    where id = o.id;
   perform public._audit('pin_unlocked', 'orders', o.id::text, null,
                         jsonb_build_object('by', v_actor, 'note', left(p_note, 300)));
@@ -94,6 +97,7 @@ declare
   v_max      integer := public._setting_int('delivery_pin.max_attempts', 5);
   v_device   uuid;
   o          public.orders;
+  v_hash     text;
   v_ok       boolean;
   v_attempts integer;
 begin
@@ -115,14 +119,15 @@ begin
   if o.delivery_pin_locked_at is not null then
     return jsonb_build_object('result', 'locked');
   end if;
-  if o.delivery_pin_hash is null then
+  select s.pin_hash into v_hash from public.order_pin_secrets s where s.order_id = o.id;
+  if v_hash is null then
     return jsonb_build_object('result', 'pin_not_issued');
   end if;
   if o.order_status not in ('ready_for_pickup', 'out_for_delivery') then
     return jsonb_build_object('result', 'invalid_state');
   end if;
 
-  v_ok := public._constant_time_eq(extensions.crypt(p_pin, o.delivery_pin_hash), o.delivery_pin_hash);
+  v_ok := public._constant_time_eq(extensions.crypt(p_pin, v_hash), v_hash);
   if v_ok then
     update public.orders set order_status = 'delivered', delivery_pin_failed_attempts = 0 where id = o.id;
     if v_device is not null then

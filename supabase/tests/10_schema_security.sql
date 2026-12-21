@@ -1,8 +1,27 @@
 -- Structural security invariants: grants, RLS coverage, definer hardening, immutability.
 begin;
-select plan(30);
+select plan(34);
 
 select tests.fixture();
+
+-- 0: the demo seed fails closed (migrations default the flag to production)
+select is((select value from public.app_settings where key = 'environment'), '"production"'::jsonb,
+  'app_settings.environment defaults to production so the demo seed refuses to run by default');
+
+-- RLS gap guard: the only tables without any policy are the two internal ones, and no API role can read them
+select is((select array_agg(c.relname::text order by c.relname) from pg_class c
+             join pg_namespace n on n.oid = c.relnamespace
+            where n.nspname = 'public' and c.relkind = 'r'
+              and not exists (select 1 from pg_policies p where p.schemaname = 'public' and p.tablename = c.relname)),
+          array['counters', 'order_pin_secrets'],
+          'only the internal counters and order_pin_secrets tables have no RLS policy');
+select is_empty($$
+  select c.relname, r.rolname from pg_class c join pg_namespace n on n.oid = c.relnamespace
+   cross join (values ('anon'), ('authenticated'), ('service_role')) as r(rolname)
+   where n.nspname = 'public' and c.relname in ('counters', 'order_pin_secrets')
+     and (has_table_privilege(r.rolname, c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE')
+          or has_any_column_privilege(r.rolname, c.oid, 'SELECT,INSERT,UPDATE')) $$,
+  'no API role (service_role included) holds any privilege on the internal tables');
 
 -- 1-5: RLS everywhere, nothing for anon, no DELETE/TRUNCATE for the API roles
 select is_empty($$
@@ -108,6 +127,17 @@ select ok(not public._constant_time_eq('abc', null), 'constant-time compare: NUL
 select is(public._normalize_auth_phone('250788123456'), '+250788123456', 'GoTrue phone (no plus) is normalised to E.164');
 select is(public._normalize_auth_phone('+250788123456'), '+250788123456', 'E.164 phone is kept');
 select is(public._normalize_auth_phone('0788123456'), null, 'a local-format number is not accepted as E.164');
+
+-- performance guard (mirrors Supabase lint 0001): every foreign key has an index that starts with its columns, in order
+select is((select coalesce(array_agg(c.conrelid::regclass::text || '.' || c.conname::text
+                                     order by c.conrelid::regclass::text, c.conname::text), '{}'::text[])
+             from pg_constraint c
+            where c.contype = 'f' and c.connamespace = 'public'::regnamespace
+              and not exists (select 1 from pg_index i
+                               where i.indrelid = c.conrelid and i.indisvalid
+                                 and (string_to_array(i.indkey::text, ' ')::int2[])[1:cardinality(c.conkey)] = c.conkey)),
+          '{}'::text[],
+          'every public foreign key has a covering index (leading columns in constraint order)');
 
 -- 26-30: immutability even for the owner role
 select throws_ok($$update public.audit_logs set action = 'tampered'$$, '42501', null, 'audit_logs rows cannot be updated');

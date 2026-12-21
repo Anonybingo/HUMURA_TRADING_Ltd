@@ -1,0 +1,69 @@
+# Database tests: applies every migration to a throwaway PostgreSQL 16 and runs the pgTAP suite.
+#
+# SHA-256 repository: this repository uses git's SHA-256 object format (64-character object ids).
+# actions/checkout must be v6.0.3 or newer - v6.0.3 added "Fix checkout init for SHA-256 repositories".
+# Older releases (v4, v5, v6.0.0 - v6.0.2) must not be used here. v7 is the current major line.
+# See docs/GIT_AND_CI_NOTES.md.
+name: db-tests
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "supabase/**"
+      - "scripts/db/**"
+      - ".gitattributes"
+      - ".github/workflows/db-tests.yml"
+  pull_request:
+    paths:
+      - "supabase/**"
+      - "scripts/db/**"
+      - ".gitattributes"
+      - ".github/workflows/db-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: db-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pgtap:
+    name: PostgreSQL 16 + pgTAP
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Show repository format
+        run: |
+          echo "object format: $(git rev-parse --show-object-format)"
+          echo "HEAD:          $(git rev-parse HEAD)"
+
+      - name: Reject CRLF in scripts and SQL
+        run: |
+          if grep -rIlP '\r$' --include='*.sh' --include='*.sql' scripts supabase; then
+            echo "::error::CRLF line endings found in the files above - see .gitattributes"
+            exit 1
+          fi
+
+      - name: Applied migrations must not change
+        run: bash scripts/db/check-migration-checksums.sh
+
+      - name: Install PostgreSQL 16 and the test tooling
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends \
+            postgresql-16 postgresql-16-pgtap postgresql-16-plpgsql-check \
+            libtap-parser-sourcehandler-pgtap-perl
+
+      - name: Migrations + pgTAP (clean database, reference data only)
+        run: sudo bash scripts/db/db-test.sh
+
+      - name: Migrations + pgTAP (plus the demo seed, local throwaway database only)
+        run: sudo bash scripts/db/db-test.sh --seed

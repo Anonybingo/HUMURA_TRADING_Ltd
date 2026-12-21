@@ -77,6 +77,9 @@ select is((select role::text || '/' || account_status::text from public.profiles
   'client/incomplete_profile', 'editing auth user_metadata never changes authorization columns');
 
 -- ===================================================== staff only elevate at aal2
+-- (seed-agnostic: "every product" means whatever the table owner sees, not a hard-coded 1)
+select tests.clear_authentication();
+select tests.keep('n_products', to_jsonb((select count(*) from public.products)));
 select tests.authenticate_as('factory', 'aal1');
 select is((select count(*) from public.profiles where id in (select id from tests.ids)), 1::bigint,
   'factory manager at aal1 sees only their own profile');
@@ -84,7 +87,8 @@ select is((select count(*) from public.products), 0::bigint, 'factory manager at
 select tests.authenticate_as('factory', 'aal2');
 select is((select count(*) from public.profiles where id in (select id from tests.ids)), 10::bigint,
   'factory manager at aal2 sees every profile');
-select is((select count(*) from public.products), 1::bigint, 'factory manager at aal2 reads products');
+select is((select count(*) from public.products), (tests.kept('n_products') #>> '{}')::bigint,
+  'factory manager at aal2 reads products');
 select is((select count(*) from public.business_profiles), 0::bigint, 'factory manager never sees KYC data');
 select is((select count(*) from public.audit_logs), 0::bigint, 'factory manager cannot read the audit log');
 select tests.authenticate_as('finance', 'aal1');
@@ -97,7 +101,7 @@ select is((select count(*) from public.profiles where id in (select id from test
   'gate officer sees only their own profile');
 select is((select count(*) from public.products), 0::bigint, 'gate officer cannot read products');
 select tests.authenticate_as('dispatcher', 'aal2');
-select is((select count(*) from public.products), 1::bigint, 'dispatcher reads products');
+select is((select count(*) from public.products), (tests.kept('n_products') #>> '{}')::bigint, 'dispatcher reads products');
 select tests.authenticate_as('admin', 'aal1');
 select is((select count(*) from public.audit_logs), 0::bigint, 'super admin at aal1 cannot read the audit log');
 select tests.authenticate_as('admin', 'aal2');

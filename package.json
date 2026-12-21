@@ -22,7 +22,10 @@
     "icons": "node scripts/generate-icons.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "db:test": "bash scripts/db/db-test.sh"
+    "db:test": "bash scripts/db/db-test.sh",
+    "db:test:seed": "bash scripts/db/db-test.sh --seed",
+    "db:seed:local": "bash scripts/db/seed-local.sh",
+    "db:checksums": "bash scripts/db/check-migration-checksums.sh"
   },
   "dependencies": {
     "@fontsource-variable/jetbrains-mono": "^5.3.1",

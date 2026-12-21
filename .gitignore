@@ -4,9 +4,9 @@ node_modules
 
 # next / build output
 .next
-out
-build
-coverage
+/out
+/build
+/coverage
 *.tsbuildinfo
 next-env.d.ts
 
@@ -21,6 +21,40 @@ public/fallback-*.js
 .env
 .env.*
 !.env.example
+.sentryclirc
+
+# secrets and key material - never commit
+# (ECDSA QR-signing private keys, TLS keys, signing keys, encrypted archives, cloud credentials)
+*.pem
+*.key
+*.gpg
+*.p8
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.jwk
+id_rsa*
+id_ed25519*
+id_ecdsa*
+service-account*.json
+secrets/
+
+# database dumps and backups (real customer data must never reach git)
+*.dump
+*.backup
+*.bak
+*.sql.gz
+*.sql.zst
+/backups/
+/dumps/
+
+# test and tooling output
+playwright-report/
+test-results/
+blob-report/
+.eslintcache
+*.log
 
 # local tooling
 .DS_Store

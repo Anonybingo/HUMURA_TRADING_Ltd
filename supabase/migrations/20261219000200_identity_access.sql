@@ -158,7 +158,7 @@ create table public.app_settings (
 );
 
 insert into public.app_settings (key, value, description) values
-  ('environment',                           '"development"',  'Set to "production" on the production project. The demo seed refuses to run when it is.'),
+  ('environment',                           '"production"',   'Fail-closed default. supabase/seed.sql (demo data) refuses to run unless this is "development"; only scripts/db/seed-local.sh sets that, and only on a local database.'),
   ('reservation.online_hold_minutes',       '20',             'Stock hold for online (IremboPay) checkouts.'),
   ('reservation.manual_transfer_hold_hours','24',             'Stock hold for offline bank-transfer orders (wholesale/hospitality only).'),
   ('reservation.payment_grace_minutes',     '10',             'Extra minutes before expiry if a payment prompt is still pending.'),

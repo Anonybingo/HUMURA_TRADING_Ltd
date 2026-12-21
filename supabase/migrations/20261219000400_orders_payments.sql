@@ -10,7 +10,7 @@ create table public.orders (
   id                           uuid primary key default gen_random_uuid(),
   order_number                 text not null unique check (order_number ~ '^HMR-ORD-[0-9]{4}-[0-9]{6,}$'),
   delivery_number              text unique check (delivery_number is null or delivery_number ~ '^HMR-DEL-[0-9]{4}-[0-9]{5,}$'),
-  delivery_pin_hash            text,
+  delivery_pin_issued_at       timestamptz,
   delivery_pin_failed_attempts integer not null default 0 check (delivery_pin_failed_attempts >= 0),
   delivery_pin_locked_at       timestamptz,
   client_id                    uuid not null references public.profiles (id),
@@ -38,9 +38,11 @@ create table public.orders (
     fulfillment_type <> 'delivery' or (slot_id is not null and delivery_address is not null)),
   constraint orders_confirmed_has_delivery_number check (
     order_status in ('pending_payment', 'reserved', 'cancelled') or delivery_number is not null),
-  constraint orders_pin_lock_needs_pin check (delivery_pin_locked_at is null or delivery_pin_hash is not null)
+  constraint orders_pin_lock_needs_pin check (delivery_pin_locked_at is null or delivery_pin_issued_at is not null)
 );
 
+comment on column public.orders.delivery_pin_issued_at is
+  'When the client last issued the 6-digit pickup/delivery PIN. The salted hash is NOT on this table: see order_pin_secrets.';
 comment on column public.orders.order_status is
   'pending_payment = online checkout holding stock (20 min); reserved = bank-transfer order holding stock (24 h); '
   'confirmed -> preparing -> packed_weighed -> ready_for_pickup | out_for_delivery -> delivered; cancelled releases stock.';
@@ -54,6 +56,18 @@ create index orders_zone_idx on public.orders (zone_id);
 
 create trigger orders_10_updated_at before update on public.orders
   for each row execute function public.tg_set_updated_at();
+
+-- The PIN hash is kept apart from `orders`: order rows are readable by the client, by staff and by
+-- Realtime subscribers, and a 6-digit PIN has only 10^6 values, so a hash that can be read can be
+-- brute-forced offline (a dispatcher could then "deliver" an order without the customer). This table
+-- has RLS on, no policy and no API grant at all: only the SECURITY DEFINER PIN functions touch it.
+create table public.order_pin_secrets (
+  order_id   uuid primary key references public.orders (id) on delete cascade,
+  pin_hash   text not null,
+  created_at timestamptz not null default now()
+);
+alter table public.order_pin_secrets enable row level security;
+revoke all on table public.order_pin_secrets from public, anon, authenticated, service_role;
 
 -- ---------------------------------------------------------------- order_items
 create table public.order_items (
