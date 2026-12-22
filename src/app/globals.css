@@ -1,0 +1,119 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+/* HUMURA "Clean Cold-Chain" design tokens */
+@theme {
+  --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Ice white */
+  --color-ice-50: #f8fafc;
+  --color-ice-100: #f1f5f9;
+  /* Brushed stainless silver */
+  --color-steel-200: #e2e8f0;
+  --color-steel-300: #cbd5e1;
+  --color-steel-500: #64748b;
+  --color-steel-700: #334155;
+  --color-ink: #0f172a;
+  /* Precision crimson: CTAs, temperature badges, cut highlights and live pulses only */
+  --color-crimson-50: #fef2f2;
+  --color-crimson-600: #dc2626;
+  --color-crimson-700: #b91c1c;
+  --color-crimson-800: #991b1b;
+  /* Cold-chain cyan tint */
+  --color-chill-100: #e0f2fe;
+  --color-chill-200: #bae6fd;
+  --color-chill-900: #0c4a6e;
+  /* Gate verdicts: white text on each passes WCAG AA */
+  --color-verdict-verified: #15803d;
+  --color-verdict-pending: #b45309;
+  --color-verdict-blocked: #b91c1c;
+  --color-verdict-invalid: #7f1d1d;
+}
+
+:root {
+  color-scheme: light;
+  --background: var(--color-ice-50);
+  --foreground: var(--color-ink);
+  --card: #ffffff;
+  --card-foreground: var(--color-ink);
+  --primary: var(--color-crimson-600);
+  --primary-foreground: #ffffff;
+  --secondary: var(--color-ice-100);
+  --secondary-foreground: var(--color-ink);
+  --muted: var(--color-ice-100);
+  --muted-foreground: var(--color-steel-700);
+  --accent: var(--color-chill-100);
+  --accent-foreground: var(--color-chill-900);
+  --destructive: var(--color-crimson-700);
+  --border: var(--color-steel-300);
+  --input: var(--color-steel-300);
+  --ring: var(--color-crimson-600);
+  --radius: 0.5rem;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+}
+
+@utility blueprint-grid {
+  background-image:
+    linear-gradient(to right, rgb(203 213 225 / 0.35) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(203 213 225 / 0.35) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* The blueprint is drawn 960 units wide; on phones its text would shrink to about 5px. */
+@media (max-width: 639px) {
+  .blueprint-label {
+    font-size: 34px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

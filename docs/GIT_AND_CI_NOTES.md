@@ -38,13 +38,13 @@ repositories. Treat all of them as **unverified**: the first run is the test.
 
 ## 3. Tools that touch the repository
 
-| Tool | Status |
-|---|---|
-| Vercel | [Documented as supported](https://createwith.com/tool/vercel/updates/vercel-adds-support-for-github-sha-256-repositories) for GitHub SHA-256 repositories with no extra configuration, on every plan (page dated 10 Dec 2026). `VERCEL_GIT_COMMIT_SHA` will be 64 hex characters. |
-| Supabase GitHub integration | Not documented for SHA-256. See section 4. |
-| Sentry | Do not assume 40-character ids in release names or build ids. Untested. |
-| Dependabot, CodeQL, other GitHub Apps | Unverified. |
-| Git LFS | Unverified. `.gitattributes` deliberately has no LFS filters. |
+| Tool                                  | Status                                                                                                                                                                                                                                                                            |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Vercel                                | [Documented as supported](https://createwith.com/tool/vercel/updates/vercel-adds-support-for-github-sha-256-repositories) for GitHub SHA-256 repositories with no extra configuration, on every plan (page dated 10 Dec 2026). `VERCEL_GIT_COMMIT_SHA` will be 64 hex characters. |
+| Supabase GitHub integration           | Not documented for SHA-256. See section 4.                                                                                                                                                                                                                                        |
+| Sentry                                | Do not assume 40-character ids in release names or build ids. Untested.                                                                                                                                                                                                           |
+| Dependabot, CodeQL, other GitHub Apps | Unverified.                                                                                                                                                                                                                                                                       |
+| Git LFS                               | Unverified. `.gitattributes` deliberately has no LFS filters.                                                                                                                                                                                                                     |
 
 ## 4. Supabase GitHub integration
 

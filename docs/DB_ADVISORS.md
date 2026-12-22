@@ -10,15 +10,15 @@ unguarded function.
 
 ## Summary
 
-| Advisor | Level | Run 1 | Run 2 | Disposition |
-|---|---|---|---|---|
-| [rls_enabled_no_policy](https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy) | INFO | 2 | 2 | by design |
-| [anon_security_definer_function_executable](https://supabase.com/docs/guides/database/database-linter?lint=0028_anon_security_definer_function_executable) | WARN | 1 | 1 | by design |
-| [authenticated_security_definer_function_executable](https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable) | WARN | 23 | 23 | by design |
-| [unindexed_foreign_keys](https://supabase.com/docs/guides/database/database-linter?lint=0001_unindexed_foreign_keys) | INFO | 14 | 0 | fixed by migration 12 |
-| [unused_index](https://supabase.com/docs/guides/database/database-linter?lint=0005_unused_index) | INFO | 29 | 40 | expected: the database has had no traffic yet |
-| [multiple_permissive_policies](https://supabase.com/docs/guides/database/database-linter?lint=0006_multiple_permissive_policies) | WARN | 6 | 6 | accepted |
-| health | | 0 | 0 | |
+| Advisor                                                                                                                                                                      | Level | Run 1 | Run 2 | Disposition                                   |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- | ----- | ----- | --------------------------------------------- |
+| [rls_enabled_no_policy](https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy)                                                           | INFO  | 2     | 2     | by design                                     |
+| [anon_security_definer_function_executable](https://supabase.com/docs/guides/database/database-linter?lint=0028_anon_security_definer_function_executable)                   | WARN  | 1     | 1     | by design                                     |
+| [authenticated_security_definer_function_executable](https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable) | WARN  | 23    | 23    | by design                                     |
+| [unindexed_foreign_keys](https://supabase.com/docs/guides/database/database-linter?lint=0001_unindexed_foreign_keys)                                                         | INFO  | 14    | 0     | fixed by migration 12                         |
+| [unused_index](https://supabase.com/docs/guides/database/database-linter?lint=0005_unused_index)                                                                             | INFO  | 29    | 40    | expected: the database has had no traffic yet |
+| [multiple_permissive_policies](https://supabase.com/docs/guides/database/database-linter?lint=0006_multiple_permissive_policies)                                             | WARN  | 6     | 6     | accepted                                      |
+| health                                                                                                                                                                       |       | 0     | 0     |                                               |
 
 ## Security
 
@@ -45,31 +45,31 @@ is approved, remove `retail_price_rwf` from the function in a new migration and 
 These 23 functions are the application's RPC API, so signed-in users must be able to call them. Each one starts with
 its own gate. `_require_role` checks the role first and then requires MFA (aal2) for staff.
 
-| Function | Who passes the gate |
-|---|---|
-| `approve_client(p_profile_id, p_buyer_tier, p_customer_code, p_qr_key_id, p_qr_signature)` | super_admin |
-| `current_staff_role()` | any signed-in user; returns only the caller's own staff role (used inside RLS policies) |
-| `decide_four_eyes_approval(p_approval_id, p_approve, p_note)` | super_admin, finance_officer, factory_manager; the approver must differ from the requester |
-| `generate_customer_code()` | super_admin |
-| `get_catalog(p_species, p_handling, p_category)` | approved clients; prices follow the client's tier |
-| `get_public_catalog_preview()` | everyone, anonymous included (see above) |
-| `is_approved_client()` | any signed-in user; returns only the caller's own status (used inside RLS policies) |
-| `issue_delivery_pin(p_order_id)` | an approved client, for their own order only |
-| `log_stock_adjustment(p_product_id, p_movement_type, p_delta_kg, p_reason)` | super_admin, factory_manager (large write-offs need a second approver) |
-| `reconcile_stock_ledger()` | super_admin, factory_manager, finance_officer; also service_role for scheduled jobs |
-| `record_batch_intake(p_product_id, p_kg, p_note)` | super_admin, factory_manager |
-| `record_catch_weight(p_order_item_id, p_actual_kg)` | super_admin, factory_manager |
-| `register_gate_device(p_label)` | super_admin |
-| `request_refund(p_payment_id, p_amount_rwf, p_reason)` | super_admin, finance_officer (second approver required) |
-| `reserve_order_stock(p_zone_id, p_slot_id, p_delivery_address, p_payment_method, p_items, p_client_request_id)` | approved clients |
-| `revoke_gate_device(p_device_id)` | super_admin |
-| `set_client_status(p_profile_id, p_action, p_reason)` | super_admin |
-| `set_staff_role(p_profile_id, p_role)` | super_admin |
-| `submit_client_onboarding(p_payload)` | the signed-in client whose account is incomplete or rejected |
-| `unlock_delivery_pin(p_order_id, p_note)` | super_admin, dispatcher |
-| `verify_delivery_pin(p_delivery_number, p_pin, p_device_token)` | gate_officer, dispatcher, super_admin |
-| `verify_gate_code(p_device_token, p_code, p_direction, p_method, p_vehicle_plate, p_note)` | gate_officer, super_admin (plus a valid enrolled device token) |
-| `verify_manual_payment(p_payment_id, p_approve, p_note)` | super_admin, finance_officer |
+| Function                                                                                                        | Who passes the gate                                                                        |
+| --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `approve_client(p_profile_id, p_buyer_tier, p_customer_code, p_qr_key_id, p_qr_signature)`                      | super_admin                                                                                |
+| `current_staff_role()`                                                                                          | any signed-in user; returns only the caller's own staff role (used inside RLS policies)    |
+| `decide_four_eyes_approval(p_approval_id, p_approve, p_note)`                                                   | super_admin, finance_officer, factory_manager; the approver must differ from the requester |
+| `generate_customer_code()`                                                                                      | super_admin                                                                                |
+| `get_catalog(p_species, p_handling, p_category)`                                                                | approved clients; prices follow the client's tier                                          |
+| `get_public_catalog_preview()`                                                                                  | everyone, anonymous included (see above)                                                   |
+| `is_approved_client()`                                                                                          | any signed-in user; returns only the caller's own status (used inside RLS policies)        |
+| `issue_delivery_pin(p_order_id)`                                                                                | an approved client, for their own order only                                               |
+| `log_stock_adjustment(p_product_id, p_movement_type, p_delta_kg, p_reason)`                                     | super_admin, factory_manager (large write-offs need a second approver)                     |
+| `reconcile_stock_ledger()`                                                                                      | super_admin, factory_manager, finance_officer; also service_role for scheduled jobs        |
+| `record_batch_intake(p_product_id, p_kg, p_note)`                                                               | super_admin, factory_manager                                                               |
+| `record_catch_weight(p_order_item_id, p_actual_kg)`                                                             | super_admin, factory_manager                                                               |
+| `register_gate_device(p_label)`                                                                                 | super_admin                                                                                |
+| `request_refund(p_payment_id, p_amount_rwf, p_reason)`                                                          | super_admin, finance_officer (second approver required)                                    |
+| `reserve_order_stock(p_zone_id, p_slot_id, p_delivery_address, p_payment_method, p_items, p_client_request_id)` | approved clients                                                                           |
+| `revoke_gate_device(p_device_id)`                                                                               | super_admin                                                                                |
+| `set_client_status(p_profile_id, p_action, p_reason)`                                                           | super_admin                                                                                |
+| `set_staff_role(p_profile_id, p_role)`                                                                          | super_admin                                                                                |
+| `submit_client_onboarding(p_payload)`                                                                           | the signed-in client whose account is incomplete or rejected                               |
+| `unlock_delivery_pin(p_order_id, p_note)`                                                                       | super_admin, dispatcher                                                                    |
+| `verify_delivery_pin(p_delivery_number, p_pin, p_device_token)`                                                 | gate_officer, dispatcher, super_admin                                                      |
+| `verify_gate_code(p_device_token, p_code, p_direction, p_method, p_vehicle_plate, p_note)`                      | gate_officer, super_admin (plus a valid enrolled device token)                             |
+| `verify_manual_payment(p_payment_id, p_approve, p_note)`                                                        | super_admin, finance_officer                                                               |
 
 Advisors only see that a function is callable. They do not look inside it. These tests do:
 
@@ -90,22 +90,22 @@ All 14 were `ON DELETE NO ACTION`. Migration 12 added a covering index for each 
 nullable). For the three composite keys the existing single-column index was replaced by a composite with the same
 leading column.
 
-| Foreign key | Index |
-|---|---|
-| `app_settings.updated_by` | `app_settings_updated_by_idx` (partial) |
-| `gate_devices.registered_by` | `gate_devices_registered_by_idx` |
-| `gate_devices.revoked_by` | `gate_devices_revoked_by_idx` (partial) |
-| `gate_logs.order_id` | `gate_logs_order_idx` (partial) |
-| `order_items (product_id, batch_id, meat_type_id)` | `order_items_product_batch_idx`, replaces `order_items_product_idx` |
-| `payments.created_by` | `payments_created_by_idx` (partial) |
-| `payments.verified_by` | `payments_verified_by_idx` (partial) |
-| `pending_approvals.approved_by` | `pending_approvals_approved_by_idx` (partial) |
-| `pending_approvals.requested_by` | `pending_approvals_requested_by_idx` |
-| `products (batch_id, meat_type_id)` | `products_batch_species_idx`, replaces `products_batch_idx` |
-| `slaughter_batches.created_by` | `slaughter_batches_created_by_idx` |
-| `stock_movements.actor_id` | `stock_movements_actor_idx` (partial) |
-| `stock_movements.approved_by` | `stock_movements_approved_by_idx` (partial) |
-| `stock_movements (product_id, batch_id)` | `stock_movements_product_batch_idx`, replaces `stock_movements_product_idx` |
+| Foreign key                                        | Index                                                                       |
+| -------------------------------------------------- | --------------------------------------------------------------------------- |
+| `app_settings.updated_by`                          | `app_settings_updated_by_idx` (partial)                                     |
+| `gate_devices.registered_by`                       | `gate_devices_registered_by_idx`                                            |
+| `gate_devices.revoked_by`                          | `gate_devices_revoked_by_idx` (partial)                                     |
+| `gate_logs.order_id`                               | `gate_logs_order_idx` (partial)                                             |
+| `order_items (product_id, batch_id, meat_type_id)` | `order_items_product_batch_idx`, replaces `order_items_product_idx`         |
+| `payments.created_by`                              | `payments_created_by_idx` (partial)                                         |
+| `payments.verified_by`                             | `payments_verified_by_idx` (partial)                                        |
+| `pending_approvals.approved_by`                    | `pending_approvals_approved_by_idx` (partial)                               |
+| `pending_approvals.requested_by`                   | `pending_approvals_requested_by_idx`                                        |
+| `products (batch_id, meat_type_id)`                | `products_batch_species_idx`, replaces `products_batch_idx`                 |
+| `slaughter_batches.created_by`                     | `slaughter_batches_created_by_idx`                                          |
+| `stock_movements.actor_id`                         | `stock_movements_actor_idx` (partial)                                       |
+| `stock_movements.approved_by`                      | `stock_movements_approved_by_idx` (partial)                                 |
+| `stock_movements (product_id, batch_id)`           | `stock_movements_product_batch_idx`, replaces `stock_movements_product_idx` |
 
 `10_schema_security` now fails if any foreign key in `public` lacks an index that starts with its columns in order.
 

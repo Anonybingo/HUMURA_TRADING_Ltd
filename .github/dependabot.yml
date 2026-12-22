@@ -1,0 +1,25 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # React Three Fiber 9 needs React below 19.4; the lint tooling needs TypeScript below 6.1 and
+      # ESLint 9. Lift these when those packages catch up.
+      - dependency-name: react
+        update-types: ['version-update:semver-minor', 'version-update:semver-major']
+      - dependency-name: react-dom
+        update-types: ['version-update:semver-minor', 'version-update:semver-major']
+      - dependency-name: typescript
+        update-types: ['version-update:semver-minor', 'version-update:semver-major']
+      - dependency-name: eslint
+        update-types: ['version-update:semver-major']
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

@@ -1,0 +1,27 @@
+// Local development settings for the Supabase CLI (v3). Anything omitted keeps the CLI default.
+// Do NOT run `supabase config push` without reviewing: it copies these local values to the hosted project.
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "humura-platform",
+  "db": {
+    "major_version": 17,
+    "seed": {
+      // seed.sql refuses to run unless app_settings.environment = 'development', so demo data can never
+      // reach a real project (including preview branches). Load it with `pnpm db:seed:local`.
+      "enabled": false
+    }
+  },
+  "auth": {
+    "site_url": "http://localhost:3000",
+    "additional_redirect_urls": ["http://localhost:3000/auth/callback"],
+    "enable_manual_linking": true,
+    "minimum_password_length": 12,
+    "email": {
+      "enable_confirmations": true,
+      "secure_password_change": true
+    },
+    "mfa": {
+      "totp": { "enroll_enabled": true, "verify_enabled": true }
+    }
+  }
+}
