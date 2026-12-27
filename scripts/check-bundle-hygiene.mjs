@@ -48,6 +48,37 @@ for (const file of files) {
   }
 }
 
+/* The 3D scene is large and every visitor with WebGL 2 runs it, so it must stay out of the landing
+   page's first load (the page paints before it arrives) and out of the service worker's install-time
+   cache. */
+const THREE_CODE = /THREE\.|WebGLRenderer/;
+const sceneChunks = files
+  .filter((file) => file.startsWith(staticDir) && file.endsWith('.js'))
+  .filter((file) => THREE_CODE.test(readFileSync(file, 'utf8')))
+  .map((file) => `/_next/static/${path.relative(staticDir, file).split(path.sep).join('/')}`);
+if (sceneChunks.length === 0) fail('no 3D chunk found: the checks below would prove nothing');
+
+const landing = path.join(root, '.next', 'server', 'app', 'en.html');
+if (!existsSync(landing)) fail('the prerendered /en page was not found');
+else {
+  const html = decodeURIComponent(
+    readFileSync(landing, 'utf8').replace(/%(?![0-9a-f]{2})/gi, '%25'),
+  );
+  for (const url of sceneChunks) {
+    if (html.includes(url.slice('/_next/'.length)))
+      fail(`3D code in the first load of /en: ${url}`);
+  }
+}
+const worker = path.join(root, 'public', 'sw.js');
+if (existsSync(worker)) {
+  const precache = readFileSync(worker, 'utf8');
+  for (const url of sceneChunks) {
+    if (precache.includes(url) || precache.includes(encodeURI(url))) {
+      fail(`3D chunk in the service worker precache: ${url}`);
+    }
+  }
+}
+
 const baseUrl = process.argv[2]?.replace(/\/$/, '');
 if (baseUrl) {
   const get = (url) => fetch(url, { redirect: 'manual' });

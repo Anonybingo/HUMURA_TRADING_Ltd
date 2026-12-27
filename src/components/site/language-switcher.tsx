@@ -1,6 +1,8 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
+import { useEffect } from 'react';
+import { rememberPlace, resumePlace } from '@/components/site/keep-place';
 import { Link, usePathname } from '@/i18n/navigation';
 import { routing, type AppLocale } from '@/i18n/routing';
 import { cn } from '@/lib/utils';
@@ -16,6 +18,8 @@ export function LanguageSwitcher() {
   const pathname = usePathname();
   const t = useTranslations('LanguageSwitcher');
 
+  useEffect(() => resumePlace(window), []);
+
   return (
     <nav aria-label={t('label')}>
       <ul className="flex rounded-md border bg-card p-0.5">
@@ -24,6 +28,14 @@ export function LanguageSwitcher() {
             <Link
               href={pathname}
               locale={locale}
+              // Changing language keeps the reader's place (and never replays an earlier #anchor).
+              // `rememberPlace` covers the cases where Next scrolls anyway.
+              scroll={false}
+              onClick={(event) => {
+                const newTab =
+                  event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey;
+                if (locale !== active && !newTab) rememberPlace(window);
+              }}
               hrefLang={locale}
               lang={locale}
               aria-label={NAMES[locale]}

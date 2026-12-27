@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import withSerwistInit from '@serwist/next';
 import type { NextConfig } from 'next';
@@ -18,7 +18,22 @@ const securityHeaders = [
 const permissionsPolicy = (camera: '()' | '(self)') =>
   `camera=${camera}, microphone=(), geolocation=()`;
 
+/* The species photographs are optional: list what is in the folder so the page only asks for files that
+   exist. Adding a photo needs a rebuild (or a dev-server restart), never a code change. */
+function speciesAssets(): Record<string, string> {
+  const dir = path.join(process.cwd(), 'public', 'images', 'species');
+  const files = existsSync(dir) ? readdirSync(dir) : [];
+  const hotspots = files.includes('hotspots.json')
+    ? readFileSync(path.join(dir, 'hotspots.json'), 'utf8')
+    : '';
+  return {
+    SPECIES_PHOTOS: JSON.stringify(files.filter((file) => /\.(avif|webp|jpe?g|png)$/i.test(file))),
+    SPECIES_HOTSPOTS: hotspots,
+  };
+}
+
 const nextConfig: NextConfig = {
+  env: speciesAssets(),
   poweredByHeader: false,
   productionBrowserSourceMaps: false,
   reactStrictMode: true,
@@ -74,6 +89,12 @@ function precacheEntries() {
   ];
 }
 
+/* The 3D scene is large and many devices never run it, so it is left out of the install-time cache
+   (browsers that do load it keep it through the runtime cache in sw.ts). */
+function isSceneChunk({ asset }: { asset: { name: string; source: { source(): unknown } } }) {
+  return asset.name.endsWith('.js') && /THREE\.|WebGLRenderer/.test(String(asset.source.source()));
+}
+
 // The service worker is a production feature. `next dev` and `next typegen` run Turbopack, which the
 // Serwist webpack plugin does not support; `next build --webpack` (the build script) gets it.
 const skipServiceWorker =
@@ -86,5 +107,10 @@ export default skipServiceWorker
       swDest: 'public/sw.js',
       additionalPrecacheEntries: precacheEntries(),
       reloadOnOnline: false,
-      exclude: [/\.map$/, /^manifest.*\.js$/, /\.(?:glb|gltf|hdr|ktx2|mp4|webm|pdf)$/i],
+      exclude: [
+        /\.map$/,
+        /^manifest.*\.js$/,
+        /\.(?:glb|gltf|hdr|ktx2|mp4|webm|pdf)$/i,
+        isSceneChunk,
+      ],
     })(withNextIntl(nextConfig));

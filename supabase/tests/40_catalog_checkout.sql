@@ -2,7 +2,7 @@
 -- Stock ledger, tier-priced catalogue, checkout (server-side pricing, idempotency, slots,
 -- mixed halal carts), reservation expiry and order visibility.
 begin;
-select plan(55);
+select plan(58);
 select tests.fixture();
 select tests.catalog_fixture();
 
@@ -47,6 +47,19 @@ select tests.authenticate_as_anon();
 select ok(public.get_public_catalog_preview()::text ~ 'Topside', 'the public preview lists published products');
 select ok(public.get_public_catalog_preview()::text !~ '(wholesale|hospitality|available_kg|batch)',
   'the public preview exposes no tier prices, exact stock or batch data');
+select is((select array_agg(e ->> 'species') from jsonb_array_elements(public.get_public_catalog_preview()) e),
+  array['beef', 'goat', 'mutton', 'poultry', 'pork'],
+  'every active species is listed in order, even with nothing on sale; rabbit stays inactive and is not');
+select is((select count(*) from jsonb_array_elements(public.get_public_catalog_preview()) e,
+                  jsonb_array_elements(e -> 'cuts') c
+            where c ->> 'cut_key' = 'hidden' or c ->> 'name_en' = 'Hidden'), 0::bigint,
+  'unpublished products never appear as cuts');
+select is((select array_agg(distinct k order by k)
+             from jsonb_array_elements(public.get_public_catalog_preview()) e,
+                  jsonb_array_elements(e -> 'cuts') c,
+                  jsonb_object_keys(c) k),
+  array['availability', 'cut_key', 'name_en', 'name_fr', 'name_rw', 'retail_price_rwf'],
+  'a listed cut exposes exactly the public fields');
 
 -- ====================================================================== checkout
 select tests.authenticate_as('retail');

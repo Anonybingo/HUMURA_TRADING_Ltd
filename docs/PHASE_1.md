@@ -1,5 +1,8 @@
 # Phase 1: foundation, database, security baseline and design system
 
+> Phase 2 has since been added ([PHASE_2.md](PHASE_2.md)). Current totals are 13 migrations, 106 unit tests and
+> `TOTAL 360 360 0` for the database; the figures below are as Phase 1 shipped.
+
 ## What is in it
 
 - **App:** Next.js 16.5.3 (patched for the 15 December 2026 advisories), React 19, strict TypeScript,

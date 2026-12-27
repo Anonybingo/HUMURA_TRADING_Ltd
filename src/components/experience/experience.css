@@ -1,0 +1,1149 @@
+/*
+ * Layout of the scroll story and the drawing sheet. Small screens: the sheet takes the top of the
+ * screen (the site header scrolls away to make room) and the text runs under it. Wide screens: it sits
+ * beside the text, with its ruler and title block floating on the drawing as frosted glass. The visual
+ * language is an engineering drawing: ink frame, title block, balloon numbers, a ruler for progress.
+ */
+.experience {
+  display: flex;
+  flex-direction: column;
+}
+
+.experience-hero {
+  padding: 1.25rem 1rem 1rem;
+}
+
+.experience-stage {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  height: 44svh;
+  min-height: 16rem;
+  padding: 0.5rem;
+  background: var(--color-ice-50);
+}
+
+.story-panel {
+  display: flex;
+  align-items: center;
+  min-height: 56svh;
+  padding: 2rem 1rem;
+  scroll-margin-top: max(44svh, 16rem);
+}
+
+.story-panel-body {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  max-width: 34rem;
+}
+
+@media (max-width: 1023px) {
+  /* The drawing sheet takes the header's place at the top while the story is read. */
+  body:has(.experience) [data-site-header] {
+    position: static;
+  }
+}
+
+@media (min-width: 1024px) {
+  .experience {
+    display: grid;
+    grid-template-columns: minmax(0, 11fr) minmax(0, 13fr);
+    grid-template-rows: auto 1fr;
+    width: 100%;
+    max-width: 72rem;
+    margin-inline: auto;
+  }
+  .experience-hero {
+    grid-area: 1 / 1;
+    padding: 4rem 2rem 2rem 1rem;
+  }
+  .experience-story {
+    grid-area: 2 / 1;
+    min-width: 0;
+  }
+  .experience-stage {
+    grid-area: 1 / 2 / span 2 / 3;
+    align-self: start;
+    top: 4rem;
+    height: calc(100svh - 4rem);
+    padding: 1rem 1rem 1rem 0;
+    /* Past the last stage the sheet fades as it leaves, so it never hangs over what follows. */
+    opacity: calc(1 - var(--exit, 0));
+  }
+  .story-panel {
+    min-height: calc(100svh - 4rem);
+    padding: 3rem 2rem 3rem 1rem;
+    scroll-margin-top: 4rem;
+  }
+}
+
+/* Short landscape screens: the sheet scrolls away so the text has room. */
+@media (max-width: 1023px) and (max-height: 560px) {
+  .experience-stage {
+    position: static;
+    height: 20rem;
+  }
+  .story-panel {
+    scroll-margin-top: 0;
+  }
+}
+
+/* A numbered balloon, as parts are labelled on a drawing. */
+.balloon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 2px solid var(--color-ink);
+  border-radius: 999px;
+  background: var(--card);
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-weight: 700;
+  transition:
+    border-color 0.3s,
+    color 0.3s;
+}
+.story-panel[data-active] .balloon {
+  border-color: var(--color-crimson-600);
+  color: var(--color-crimson-700);
+}
+
+/* ---------- the drawing sheet ---------- */
+.sheet {
+  --foot-height: 6rem;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border: 1.5px solid var(--color-ink);
+  background: var(--card);
+  box-shadow: 6px 6px 0 rgb(15 23 42 / 0.06);
+}
+.sheet-view {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  /* drawing paper */
+  background-image:
+    linear-gradient(to right, rgb(203 213 225 / 0.22) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(203 213 225 / 0.22) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.sheet-layer {
+  position: absolute;
+  inset: 0;
+}
+.sheet-canvas {
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.sheet-canvas[data-ready] {
+  opacity: 1;
+}
+.sheet-labels {
+  overflow: hidden;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.sheet-labels .scene-tag {
+  pointer-events: auto;
+}
+/* While the camera travels between stations, labels step aside instead of skimming the edges. */
+.sheet-labels[data-moving] {
+  opacity: 0;
+}
+.sheet-labels[data-moving] .scene-tag {
+  pointer-events: none;
+}
+.sheet-foot {
+  flex: none;
+  background: var(--card);
+}
+
+/* What the sheet says while 3D loads, stops, or cannot run. */
+.sheet-state {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-align: center;
+}
+.sheet-state p {
+  max-width: 18rem;
+}
+/* The delays keep a quick load, or a context that comes straight back, from flashing a message. */
+.sheet-loading {
+  color: var(--color-steel-700);
+  pointer-events: none;
+  animation: state-in 0.3s ease-out 0.4s both;
+}
+.sheet-state:not(.sheet-loading) {
+  background: rgb(255 255 255 / 0.94);
+  animation: state-in 0.3s ease-out 0.8s both;
+}
+@keyframes state-in {
+  from {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+.sheet-retry {
+  min-height: 2.5rem;
+  padding: 0 1.25rem;
+  border: 1.5px solid var(--color-ink);
+  border-radius: 999px;
+  background: var(--color-ink);
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+.sheet-retry:focus-visible {
+  outline: 2px solid var(--color-crimson-600);
+  outline-offset: 2px;
+}
+
+/* Why the view changed on its own, shown for a few seconds. */
+.sheet-notice {
+  position: absolute;
+  inset: auto 0.5rem calc(var(--foot-height) + 0.5rem);
+  z-index: 5;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.sheet-notice span {
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--color-ink);
+  background: rgb(255 255 255 / 0.95);
+  box-shadow: 3px 3px 0 rgb(15 23 42 / 0.12);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-align: center;
+  animation: notice-in 0.3s ease-out;
+}
+@keyframes notice-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.4rem);
+  }
+}
+
+@media (min-width: 1024px) {
+  /* The drawing runs the full height of the sheet, under a frosted title block. */
+  .sheet-view {
+    position: absolute;
+    inset: 0;
+  }
+  .sheet-state {
+    bottom: var(--foot-height);
+  }
+  .sheet-foot {
+    position: absolute;
+    inset: auto 0 0;
+    z-index: 4;
+    background: rgb(255 255 255 / 0.74);
+    -webkit-backdrop-filter: blur(10px) saturate(1.2);
+    backdrop-filter: blur(10px) saturate(1.2);
+  }
+}
+
+/* ---------- ruler: scroll progress ---------- */
+.ruler {
+  position: relative;
+  height: 2.5rem;
+  padding-inline: 1.25rem;
+  border-top: 1.5px solid var(--color-ink);
+}
+.ruler-ticks {
+  position: absolute;
+  inset: auto 1.25rem 0;
+  height: 0.5rem;
+  background-image: repeating-linear-gradient(
+    to right,
+    var(--color-steel-500) 0 1px,
+    transparent 1px 2%
+  );
+}
+.ruler-fill {
+  position: absolute;
+  bottom: 0;
+  left: 1.25rem;
+  width: calc((100% - 2.5rem) * var(--progress, 0));
+  height: 3px;
+  background: var(--color-crimson-600);
+  transition: width 0.25s ease-out;
+}
+.ruler ol {
+  position: relative;
+  height: 100%;
+}
+.ruler li {
+  position: absolute;
+  top: 0.125rem;
+  left: calc(var(--at) * 100%);
+  transform: translateX(-50%);
+}
+.ruler button {
+  display: grid;
+  place-items: center;
+  width: 1.875rem;
+  height: 1.875rem;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  background: var(--card);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s,
+    color 0.2s,
+    transform 0.1s;
+}
+.ruler button[data-done] {
+  border-color: var(--color-steel-300);
+}
+.ruler button:hover {
+  border-color: var(--color-ink);
+}
+.ruler button:active {
+  transform: scale(0.9);
+}
+.ruler button[aria-current='step'] {
+  border-color: var(--color-crimson-600);
+  color: var(--color-crimson-700);
+  box-shadow: 0 0 0 3px rgb(220 38 38 / 0.12);
+}
+
+/* ---------- title block ---------- */
+.title-block {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr) auto;
+  border-top: 1.5px solid var(--color-ink);
+}
+.title-cell {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: 0.45rem 0.65rem 0.6rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.005em;
+  line-height: 1.35;
+}
+.title-cell + .title-cell {
+  border-left: 1px solid var(--color-ink);
+}
+.title-cell strong {
+  font-size: 0.8125rem;
+  letter-spacing: -0.005em;
+}
+.title-cell span {
+  color: var(--color-steel-700);
+}
+.title-stage {
+  align-items: center;
+  font-family: var(--font-mono);
+  text-align: center;
+}
+.title-view {
+  align-items: center;
+  gap: 0.2rem;
+}
+
+/* 3D or Lite: which view is showing, and a way to change it. */
+.view-switch {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--color-ink);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.85);
+}
+.view-switch button {
+  min-width: 2.25rem;
+  height: 1.5rem;
+  padding: 0 0.45rem;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    color 0.15s,
+    transform 0.1s;
+}
+.view-switch button:hover:not(:disabled, [aria-pressed='true']) {
+  background: var(--color-ice-100);
+}
+.view-switch button:active:not(:disabled) {
+  transform: scale(0.94);
+}
+.view-switch button[aria-pressed='true'] {
+  background: var(--color-ink);
+  color: #fff;
+}
+.view-switch button:disabled {
+  cursor: not-allowed;
+  opacity: 0.35;
+}
+.view-switch button:focus-visible {
+  outline: 2px solid var(--color-crimson-600);
+  outline-offset: 2px;
+}
+/* Under reduced motion only Lite is offered; this says why, for as long as that is so. */
+.view-note {
+  max-width: 11rem;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* Quick taps on these never zoom the page on iOS. */
+.view-switch button,
+.ruler button,
+.cut-species button,
+.cut-choices button,
+.showcase-pin,
+.sheet-retry {
+  touch-action: manipulation;
+}
+
+@media (max-width: 639px) {
+  .sheet {
+    --foot-height: 5.5rem;
+  }
+  .ruler {
+    height: 2.25rem;
+  }
+  .ruler button {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+  .title-cell {
+    padding: 0.3rem 0.45rem 0.45rem;
+    font-size: 0.7rem;
+    line-height: 1.3;
+  }
+  .title-cell strong {
+    font-size: 0.75rem;
+  }
+  .title-site {
+    display: none;
+  }
+  /* The switch explains itself; its group keeps the name "View" for screen readers. */
+  .title-view > span {
+    display: none;
+  }
+  /* The ruler already numbers the stages: keep the cell to the station name, so the block's height
+     holds steady in every language. */
+  .title-stage > span {
+    display: none;
+  }
+  .view-switch button {
+    min-width: 2rem;
+    height: 1.9rem;
+    padding: 0 0.3rem;
+  }
+  /* With the caption under the pill, the pill is a little shorter so the block stays low. */
+  .title-view:has(.view-note) {
+    gap: 0.15rem;
+    padding-block: 0.25rem 0.3rem;
+  }
+  .title-view:has(.view-note) .view-switch button {
+    height: 1.6rem;
+  }
+  .view-note {
+    max-width: 6.75rem;
+    font-size: 0.6rem;
+    line-height: 1.2;
+  }
+}
+
+/* ---------- cursor crosshair and floor coordinates (mouse only) ---------- */
+.crosshair,
+.axis-tag {
+  position: absolute;
+  z-index: 3;
+  opacity: 0;
+  pointer-events: none;
+}
+.crosshair {
+  --line: linear-gradient(rgb(220 38 38 / 0.4), rgb(220 38 38 / 0.4));
+  inset: 0;
+  background:
+    var(--line) var(--cx, -10px) 0 / 1px 100% no-repeat,
+    var(--line) 0 var(--cy, -10px) / 100% 1px no-repeat;
+}
+/* The floor position under the pointer, read off at the ends of the hairlines. */
+.axis-tag {
+  padding: 0.1rem 0.35rem;
+  border: 1px solid var(--color-crimson-600);
+  background: rgb(255 255 255 / 0.95);
+  color: var(--color-crimson-800);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 700;
+  white-space: pre;
+}
+.axis-x {
+  top: 0.4rem;
+  left: var(--cx, -10rem);
+  transform: translateX(-50%);
+}
+.axis-z {
+  top: var(--cy, -10rem);
+  left: 0.4rem;
+  transform: translateY(-50%);
+}
+.axis-tag:empty {
+  display: none;
+}
+@media (pointer: fine) {
+  .sheet-view:hover .crosshair,
+  .sheet-view:hover .axis-tag {
+    opacity: 1;
+  }
+}
+
+/* ---------- labels pinned to the 3D scene ---------- */
+.scene-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.6rem;
+  border: 1.5px solid var(--color-ink);
+  background: rgb(255 255 255 / 0.95);
+  box-shadow: 3px 3px 0 rgb(15 23 42 / 0.12);
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: translate 0.2s ease;
+}
+.station-name {
+  display: inline-block;
+  padding: 0.1rem 0.4rem;
+  border-bottom: 2px solid var(--color-ink);
+  background: rgb(255 255 255 / 0.88);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+}
+@media (max-width: 639px) {
+  .scene-tag {
+    gap: 0.35rem;
+    padding: 0.2rem 0.45rem;
+    font-size: 0.68rem;
+  }
+}
+.live-dot {
+  display: inline-block;
+  flex: none;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 999px;
+  background: var(--color-crimson-600);
+  animation: live-pulse 1.8s ease-out infinite;
+}
+@keyframes live-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgb(220 38 38 / 0.5);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 0.45rem rgb(220 38 38 / 0);
+  }
+}
+
+/* ---------- cut explorer ---------- */
+.cut-species {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 0.25rem;
+  border-bottom: 1.5px solid var(--color-ink);
+}
+.cut-species button {
+  min-height: 2.5rem;
+  padding: 0.45rem 0.25rem;
+  border: 1.5px solid transparent;
+  border-bottom: 0;
+  color: var(--color-steel-700);
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.cut-species button:hover {
+  background: rgb(255 255 255 / 0.7);
+  color: var(--color-ink);
+}
+.cut-species button[data-state='active'] {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: #fff;
+}
+
+/* The photograph, framed like a specimen on a drawing: crop marks outside its corners. The pin
+   position is animatable, so the hairlines, spotlight and tag glide from cut to cut. */
+@property --pin-x {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 50%;
+}
+@property --pin-y {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 50%;
+}
+.showcase {
+  --tick: linear-gradient(var(--color-steel-500) 0 0);
+  margin-top: 0.625rem;
+  padding: 0.75rem;
+  background:
+    var(--tick) 0 0.75rem / 0.5rem 1px,
+    var(--tick) 0.75rem 0 / 1px 0.5rem,
+    var(--tick) 100% 0.75rem / 0.5rem 1px,
+    var(--tick) calc(100% - 0.75rem) 0 / 1px 0.5rem,
+    var(--tick) 0 calc(100% - 0.75rem) / 0.5rem 1px,
+    var(--tick) 0.75rem 100% / 1px 0.5rem,
+    var(--tick) 100% calc(100% - 0.75rem) / 0.5rem 1px,
+    var(--tick) calc(100% - 0.75rem) 100% / 1px 0.5rem;
+  background-repeat: no-repeat;
+}
+.showcase-frame {
+  container-type: inline-size;
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 1px solid rgb(15 23 42 / 0.12);
+  border-radius: 0.625rem;
+  background: var(--color-ice-100);
+  box-shadow:
+    0 1px 2px rgb(15 23 42 / 0.06),
+    0 1.5rem 2.5rem -1.75rem rgb(15 23 42 / 0.45);
+  isolation: isolate;
+  transition:
+    --pin-x 0.45s cubic-bezier(0.3, 0.7, 0.2, 1),
+    --pin-y 0.45s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+.showcase-layer {
+  position: absolute;
+  inset: 0;
+}
+.showcase-photo {
+  object-fit: cover;
+}
+/* A new meat fades over the last one and settles from a slight zoom. */
+.showcase-layer[data-enter='wait'] {
+  opacity: 0;
+}
+.showcase-layer[data-enter='in'] {
+  animation: photo-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes photo-in {
+  from {
+    opacity: 0;
+    transform: scale(1.03);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Until a photograph is added: a studio backdrop with the framing it should follow. */
+.showcase-placeholder {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 45% 5% at 50% 80%, rgb(15 23 42 / 0.09), transparent),
+    linear-gradient(180deg, #fcfdfe 0%, #eef2f6 68%, #e2e8f0 80%, #eef2f6 100%);
+}
+.showcase-guide {
+  position: absolute;
+  inset: 22% 12% 20%;
+  border: 1px dashed rgb(100 116 139 / 0.4);
+  border-radius: 0.375rem;
+}
+.showcase-soon {
+  position: absolute;
+  top: 7%;
+  left: 50%;
+  padding: 0.2rem 0.6rem;
+  border: 1px solid var(--color-steel-300);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.85);
+  color: var(--color-steel-700);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  translate: -50% 0;
+}
+
+/* Locking a cut: hairlines through the pin and the rest of the picture dims. */
+.showcase-spotlight,
+.showcase-cross-v,
+.showcase-cross-h {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+.showcase-spotlight {
+  inset: 0;
+  background: radial-gradient(
+    circle at var(--pin-x) var(--pin-y),
+    transparent 9%,
+    rgb(15 23 42 / var(--dim, 0.38)) 30%
+  );
+}
+/* With no photograph there is nothing to pick out, so the backdrop is only lightly shaded. */
+.showcase-frame:has(.showcase-placeholder) {
+  --dim: 0.14;
+}
+.showcase-cross-v {
+  top: 0;
+  bottom: 0;
+  left: var(--pin-x);
+  width: 1px;
+  background: linear-gradient(
+    to bottom,
+    var(--color-crimson-600) calc(var(--pin-y) - 1.4rem),
+    transparent calc(var(--pin-y) - 1.4rem) calc(var(--pin-y) + 1.4rem),
+    var(--color-crimson-600) calc(var(--pin-y) + 1.4rem)
+  );
+}
+.showcase-cross-h {
+  top: var(--pin-y);
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: linear-gradient(
+    to right,
+    var(--color-crimson-600) calc(var(--pin-x) - 1.4rem),
+    transparent calc(var(--pin-x) - 1.4rem) calc(var(--pin-x) + 1.4rem),
+    var(--color-crimson-600) calc(var(--pin-x) + 1.4rem)
+  );
+}
+.showcase-frame[data-locked] .showcase-spotlight {
+  opacity: 1;
+}
+.showcase-frame[data-locked] .showcase-cross-v,
+.showcase-frame[data-locked] .showcase-cross-h {
+  opacity: 0.85;
+}
+
+/* A reticle on each cut. */
+.showcase-pin {
+  position: absolute;
+  z-index: 2;
+  width: 2.125rem;
+  height: 2.125rem;
+  border-radius: 999px;
+  cursor: pointer;
+  translate: -50% -50%;
+  -webkit-tap-highlight-color: transparent;
+}
+.showcase-pin::before {
+  position: absolute;
+  inset: 0.5rem;
+  border: 1.5px solid #fff;
+  border-radius: 999px;
+  background: rgb(15 23 42 / 0.45);
+  box-shadow: 0 0 0 1px rgb(15 23 42 / 0.4);
+  content: '';
+  transition: inset 0.2s ease;
+}
+.showcase-pin::after {
+  position: absolute;
+  inset: 0.875rem;
+  border-radius: 999px;
+  background: #fff;
+  content: '';
+}
+.showcase-pin:not([data-selected])::before {
+  animation: pin-pulse 2.8s ease-out infinite;
+  animation-delay: calc(var(--i) * 0.35s);
+}
+@keyframes pin-pulse {
+  0% {
+    box-shadow:
+      0 0 0 1px rgb(15 23 42 / 0.4),
+      0 0 0 1px rgb(220 38 38 / 0.7);
+  }
+  60%,
+  100% {
+    box-shadow:
+      0 0 0 1px rgb(15 23 42 / 0.4),
+      0 0 0 0.6rem rgb(220 38 38 / 0);
+  }
+}
+.showcase-pin:hover::before {
+  inset: 0.375rem;
+}
+.showcase-pin[data-selected]::before {
+  inset: 0.25rem;
+  border: 2px solid var(--color-crimson-600);
+  background: rgb(255 255 255 / 0.2);
+  box-shadow:
+    0 0 0 1.5px #fff,
+    inset 0 0 0 1.5px #fff;
+}
+.showcase-pin[data-selected]::after {
+  inset: 0.8125rem;
+  background: var(--color-crimson-600);
+  box-shadow: 0 0 0 1.5px #fff;
+}
+.showcase-frame[data-locked] .showcase-pin:not([data-selected]) {
+  opacity: 0.6;
+}
+.showcase-frame[data-locked] .showcase-pin:not([data-selected])::before {
+  animation: none;
+}
+.showcase-tag {
+  position: absolute;
+  z-index: 3;
+  top: calc(var(--pin-y) - 1.3rem);
+  left: var(--pin-x);
+  padding: 0.2rem 0.5rem;
+  border: 1.5px solid var(--color-ink);
+  background: rgb(255 255 255 / 0.96);
+  box-shadow: 3px 3px 0 rgb(15 23 42 / 0.14);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+  translate: -50% -100%;
+}
+.showcase-tag[data-below] {
+  top: calc(var(--pin-y) + 1.3rem);
+  translate: -50% 0;
+}
+.showcase-frame[data-locked] .showcase-tag {
+  opacity: 1;
+}
+/* ?calibrate: the position just clicked. */
+.showcase-probe {
+  position: absolute;
+  z-index: 4;
+  padding: 0.1rem 0.35rem;
+  background: var(--color-ink);
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  pointer-events: none;
+  translate: 0.5rem -50%;
+}
+
+.showcase-caption {
+  position: absolute;
+  z-index: 1;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  left: 0.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.6rem;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid rgb(255 255 255 / 0.75);
+  border-radius: 0.5rem;
+  background: rgb(255 255 255 / 0.68);
+  box-shadow: 0 0.5rem 1rem -0.75rem rgb(15 23 42 / 0.4);
+  line-height: 1.25;
+  -webkit-backdrop-filter: blur(12px) saturate(1.5);
+  backdrop-filter: blur(12px) saturate(1.5);
+}
+.showcase-caption strong {
+  font-size: 0.875rem;
+  font-weight: 800;
+}
+.showcase-temp {
+  padding: 0.05rem 0.4rem;
+  border-radius: 0.25rem;
+  background: var(--color-chill-100);
+  color: var(--color-chill-900);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.showcase-handling {
+  margin-left: auto;
+  color: var(--color-steel-700);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+/* One compact line on phones, so the bar never covers a pin. */
+@container (max-width: 26rem) {
+  .showcase-caption {
+    gap: 0.15rem 0.45rem;
+    padding: 0.3rem 0.5rem;
+  }
+  .showcase-caption strong {
+    font-size: 0.8125rem;
+  }
+  .showcase-temp,
+  .showcase-handling {
+    font-size: 0.7rem;
+  }
+}
+
+.cut-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin-top: 0.625rem;
+}
+.cut-choices button {
+  min-height: 2.25rem;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--color-steel-300);
+  border-radius: 0.375rem;
+  background: var(--card);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cut-choices button:hover {
+  border-color: var(--color-ink);
+}
+.cut-choices button[data-listed] {
+  border-color: var(--color-ink);
+}
+.cut-choices button[aria-pressed='true'] {
+  border-color: var(--color-crimson-600);
+  background: var(--color-crimson-50);
+  color: var(--color-crimson-800);
+}
+
+/* The chosen cut, on frosted glass. */
+.cut-spec {
+  margin-top: 0.75rem;
+  border: 1px solid var(--color-steel-200);
+  border-radius: 0.625rem;
+  background: rgb(255 255 255 / 0.85);
+  box-shadow: 0 1.25rem 2rem -1.75rem rgb(15 23 42 / 0.5);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.cut-spec-body {
+  padding: 0.75rem 0.875rem;
+  animation: spec-in 0.3s ease both;
+}
+@keyframes spec-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.35rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.cut-spec-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.cut-spec-head h3 {
+  font-size: 1.0625rem;
+  font-weight: 800;
+}
+.cut-spec-head .cut-price {
+  margin-left: auto;
+}
+.cut-close-up {
+  border-radius: 0.375rem;
+  object-fit: cover;
+}
+.cut-spec p {
+  margin-top: 0.25rem;
+  color: var(--color-steel-700);
+  font-size: 0.875rem;
+}
+.cut-spec dl {
+  display: grid;
+  gap: 0.25rem;
+  margin-top: 0.625rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--color-steel-200);
+  font-size: 0.8125rem;
+}
+.cut-spec dl div {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: 0.5rem;
+}
+.cut-spec dt {
+  color: var(--color-steel-500);
+  font-weight: 600;
+}
+.cut-spec dd {
+  font-weight: 600;
+}
+.cut-spec .cut-stock {
+  margin-top: 0.5rem;
+}
+
+.cut-detail-panel {
+  margin-top: 0.875rem;
+  padding-top: 0.625rem;
+  border-top: 1px solid var(--color-steel-300);
+}
+.cut-detail-panel h3 {
+  font-weight: 700;
+}
+.cut-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.1rem 1rem;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--color-steel-200);
+}
+.cut-name {
+  font-weight: 600;
+}
+.cut-price {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-align: right;
+}
+.cut-stock {
+  display: inline-flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--color-steel-700);
+  font-size: 0.75rem;
+}
+.cut-stock::before {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 999px;
+  background: var(--color-steel-500);
+  content: '';
+}
+.cut-stock[data-availability='in_stock']::before {
+  background: var(--color-verdict-verified);
+}
+.cut-stock[data-availability='low']::before {
+  background: var(--color-verdict-pending);
+}
+.cut-note {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+  color: var(--color-steel-700);
+  font-size: 0.8125rem;
+}
+
+/* ---------- small touches ---------- */
+/* Controls answer a press, so a tap on a phone never feels ignored. */
+.experience-hero a,
+.cut-species button,
+.cut-choices button {
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    color 0.15s,
+    box-shadow 0.15s,
+    transform 0.1s;
+}
+.experience-hero a:hover {
+  box-shadow: 0 6px 16px -8px rgb(15 23 42 / 0.35);
+  transform: translateY(-1px);
+}
+.experience-hero a:active,
+.cut-species button:active,
+.cut-choices button:active {
+  box-shadow: none;
+  transform: translateY(1px);
+}
+.cut-species button:focus-visible,
+.cut-choices button:focus-visible {
+  outline: 2px solid var(--color-crimson-600);
+  outline-offset: 2px;
+}
+
+/* a sheen across brushed metal */
+.sheen {
+  position: relative;
+  overflow: hidden;
+}
+.sheen::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.5) 50%, transparent 65%);
+  content: '';
+  pointer-events: none;
+  transform: translateX(-101%);
+}
+.sheen:hover::after {
+  transform: translateX(101%);
+  transition: transform 0.65s ease;
+}
+
+/* The chill stage clears like a cold-room door opening. Only where the 3D story runs. */
+.mist {
+  display: none;
+}
+.experience-story[data-quality='full'] .mist,
+.experience-story[data-quality='lite'] .mist {
+  display: block;
+  position: absolute;
+  inset: -1rem;
+  background: linear-gradient(
+    to bottom,
+    rgb(224 242 254 / 0.96),
+    rgb(255 255 255 / 0.9) 45%,
+    rgb(186 230 253 / 0.96)
+  );
+  pointer-events: none;
+}
+/* Quick, and from the top down: the heading and temperatures are readable almost at once. */
+.experience-story .story-panel[data-seen] .mist {
+  animation: curtain 0.45s cubic-bezier(0.3, 0, 0.2, 1) forwards;
+}
+.experience-story .story-panel:focus-within .mist {
+  display: none;
+}
+@keyframes curtain {
+  from {
+    clip-path: inset(0 0 0 0);
+  }
+  to {
+    clip-path: inset(100% 0 0 0);
+  }
+}

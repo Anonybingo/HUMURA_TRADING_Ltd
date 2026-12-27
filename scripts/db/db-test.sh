@@ -73,8 +73,9 @@ done
 
 echo "==> data audit: the migrations may create reference data only"
 # Every row-holding table in public right after the migrations. Only lookup/config data is allowed:
-# 6 meat species, 4 delivery zones, 13 app settings - plus the 10 audit_logs rows that the audit
-# triggers wrote for those species and zones. No users, batches, products, slots or orders.
+# 6 meat species, 4 delivery zones, 13 app settings - plus the 11 audit_logs rows that the audit
+# triggers wrote: 10 for inserting those species and zones, 1 for turning pork on.
+# No users, batches, products, slots or orders.
 AUDIT="$(pg_psql -d "$DB" -At -c "select coalesce(string_agg(format('%s=%s', relname, n), ', ' order by relname), '') from (
     select c.relname::text as relname,
            (xpath('/row/n/text()', query_to_xml(format('select count(*) as n from public.%I', c.relname), false, true, '')))[1]::text::int as n
@@ -83,9 +84,9 @@ AUDIT="$(pg_psql -d "$DB" -At -c "select coalesce(string_agg(format('%s=%s', rel
 AUTH_USERS="$(pg_psql -d "$DB" -At -c "select count(*) from auth.users")"
 AUDIT_OTHER="$(pg_psql -d "$DB" -At -c "select count(*) from public.audit_logs where entity_type not in ('meat_types', 'delivery_zones')")"
 echo "    rows in public after migrations: ${AUDIT}; auth.users=${AUTH_USERS}; audit rows about anything else=${AUDIT_OTHER}"
-if [[ "$AUDIT" != "app_settings=13, audit_logs=10, delivery_zones=4, meat_types=6" || "$AUTH_USERS" != "0" || "$AUDIT_OTHER" != "0" ]]; then
+if [[ "$AUDIT" != "app_settings=13, audit_logs=11, delivery_zones=4, meat_types=6" || "$AUTH_USERS" != "0" || "$AUDIT_OTHER" != "0" ]]; then
   echo "FATAL: migrations contain data beyond production reference data" >&2
-  echo "       expected: app_settings=13, audit_logs=10 (species + zones only), delivery_zones=4, meat_types=6, auth.users=0" >&2
+  echo "       expected: app_settings=13, audit_logs=11 (species + zones only), delivery_zones=4, meat_types=6, auth.users=0" >&2
   exit 1
 fi
 

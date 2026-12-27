@@ -13,7 +13,7 @@ export function SiteHeader() {
   const t = useTranslations('Nav');
 
   return (
-    <header className="sticky top-0 z-30 border-b bg-card/90 backdrop-blur">
+    <header data-site-header className="sticky top-0 z-30 border-b bg-card/90 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
         <Link href="/" className="rounded focus-visible:outline-2 focus-visible:outline-ring">
           <Logo />

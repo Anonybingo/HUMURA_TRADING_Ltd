@@ -24,68 +24,153 @@ const rw = {
     label: 'Hitamo ururimi',
   },
   Home: {
-    eyebrow: 'Gutunganya inyama no kuzigeza ku bakiriya zigikonje', // REVIEW-i18n
     title: 'Kuva zakirwa kugeza iwawe, inyama ziguma zikonje.', // REVIEW-i18n
-    ctaColdChain: 'Reba uko tubikonjesha',
-    ctaProducts: 'Ibyo dutunganya',
-    blueprintAlt:
-      "Igishushanyo cy'uruganda: aho bakirira amatungo, umurongo wo hejuru, icyumba gikonjesha n'ikamyo ikonjesha.", // REVIEW-i18n
+    ctaColdChain: 'Kurikira umurongo', // REVIEW-i18n
+    ctaProducts: "Reba ibice by'inyama", // REVIEW-i18n
   },
   Blueprint: {
+    alt: "Igishushanyo cy'uruganda: aho bakirira amatungo, umurongo wo hejuru, icyumba gikonjesha, aho bakatira n'ikamyo ikonjesha.", // REVIEW-i18n
     intake: 'Kwakira',
     rail: 'Umurongo',
     chill: 'Gukonjesha',
+    cutting: 'Gukata', // REVIEW-i18n
     dispatch: 'Gutwara',
   },
-  ColdChain: {
-    title: 'Uko turinda ubukonje', // REVIEW-i18n
-    intro: 'Ibyiciro bitandatu bigenzurwa, buri tsinda rigakurikiranwa.', // REVIEW-i18n
-    step: 'Intambwe ya {number}',
+  Line: {
+    label: "Uruhererekane rw'ubukonje, icyiciro ku cyiciro", // REVIEW-i18n
     intake: {
-      title: 'Kugura no kwakira amatungo',
-      body: 'Amatungo yakirwa akandikwa mu matsinda. Buri tsinda rigira ubwoko bumwe gusa.', // REVIEW-i18n
+      name: 'Kwakira',
+      title: "Kwakira amatungo y'amoko atandukanye", // REVIEW-i18n
+      body: 'Amatungo yakirwa akandikwa mu matsinda. Buri tsinda rigira ubwoko bumwe gusa, ku buryo amoko atavangwa kuva ku ipima rya mbere.', // REVIEW-i18n
+      tag: 'Itsinda rimwe, ubwoko bumwe', // REVIEW-i18n
     },
-    processing: {
-      title: 'Kubaga mu buryo bwubahiriza amatungo', // REVIEW-i18n
-      body: "Gutunganya ku murongo wo hejuru mu isuku, amoko y'amatungo atandukanijwe.", // REVIEW-i18n
+    rail: {
+      name: 'Umurongo wo gutunganya', // REVIEW-i18n
+      title: "Umurongo wo hejuru w'isuku", // REVIEW-i18n
+      body: "Gutunganya bikorerwa ku murongo wo hejuru, amoko y'amatungo atandukanijwe.", // REVIEW-i18n
+      inspection: "Nta tsinda rigurishwa ridafite nimero y'igenzura rya veterineri.", // REVIEW-i18n
+      tag: "Nimero y'igenzura irakenewe", // REVIEW-i18n
     },
-    inspection: {
-      title: 'Igenzura rya veterineri',
-      body: "Nta tsinda ryandikwa ngo rigurishwe ridafite nimero y'igenzura.", // REVIEW-i18n
+    chill: {
+      name: 'Gukonjesha vuba', // REVIEW-i18n
+      title: 'Gukonjesha inyama byihuse', // REVIEW-i18n
+      body: 'Inyama zikonjeshwa vuba, hanyuma zikagumana ubukonje kugeza zivuye ku ruganda.', // REVIEW-i18n
+      blast: 'Gukonjesha byihuse', // REVIEW-i18n
+      storage: 'Ububiko bukonje', // REVIEW-i18n
+      tag: 'Gukonjesha kuri 0 kugeza 2 °C', // REVIEW-i18n
+      holdingTag: 'Ububiko kuri 0 kugeza 4 °C', // REVIEW-i18n
     },
-    chilling: {
-      title: 'Gukonjesha vuba',
-      body: 'Inyama zikonjeshwa vuba, hanyuma zikabikwa hagati ya 0 na 4 °C.', // REVIEW-i18n
-    },
-    cutting: {
-      title: 'Gukata neza',
-      body: 'Gukata, gupfunyika no gupima. Ibicuruzwa bipimwa byishyurwa hakurikijwe ibiro byapimwe koko.', // REVIEW-i18n
+    cuts: {
+      name: 'Gukata', // REVIEW-i18n
+      title: "Ibice by'inyama n'ibihari", // REVIEW-i18n
+      body: "Hitamo ubwoko bw'inyama, hanyuma uhitemo igice. Ibiciro ni iby'ikilo, ibigurishwa ku biro bikishyurwa hakurikijwe ibiro byapimwe koko.", // REVIEW-i18n
+      tag: 'Byishyurwa ku biro nyakuri', // REVIEW-i18n
     },
     dispatch: {
-      title: 'Kohereza mu makamyo akonjesha', // REVIEW-i18n
-      body: "Ibicuruzwa bitwarwa mu makamyo akonjesha kuva i Kamonyi kugera i Kigali n'ahandi.",
+      name: 'Gutwara',
+      title: 'Amakamyo akonjesha kuva i Kamonyi kugera i Kigali', // REVIEW-i18n
+      body: 'Amakamyo akonjesha ageza ibyatumijwe i Kigali, ku birometero nka 25 kugeza 28, no mu tundi turere. Ushobora no kubifatira ku ruganda.', // REVIEW-i18n
+      tag: 'Bikonjeshwa kugera i Kigali', // REVIEW-i18n
+      route: 'Kigali, nko ku km 26', // REVIEW-i18n
     },
   },
-  Products: {
-    title: 'Ibyo dutunganya',
-    intro:
-      "Inyama z'inka ni zo ziza imbere. Iz'ihene, intama n'inkoko zigengwa n'amategeko amwe y'ubukonje.", // REVIEW-i18n
-    storedAt: 'Zibikwa kuri {range}', // REVIEW-i18n
-    beef: {
-      name: "Inyama y'inka",
-      cuts: 'Sirloin, ribeye, brisket, chuck, round, imbavu na shank.', // REVIEW-i18n
+  Hud: {
+    drawing: 'Umurongo wo gutunganya', // REVIEW-i18n
+    site: 'Kamonyi, Rwanda',
+    wholeLine: 'Umurongo wose', // REVIEW-i18n
+    overview: 'Incamake', // REVIEW-i18n
+    view: 'Uko bigaragara', // REVIEW-i18n
+    views: { full: '3D yuzuye', lite: 'Lite: 3D yoroheje' }, // REVIEW-i18n
+    auto: { lite: 'Byikora · Lite kugira ngo bigende neza' }, // REVIEW-i18n
+    reducedMotion: 'Inyeganyega zagabanyijwe · Lite', // REVIEW-i18n
+    loading: '3D irimo gufunguka…', // REVIEW-i18n
+    paused: '3D yahagaze', // REVIEW-i18n
+    unavailable: '3D ntiboneka muri iyi mucukumbuzi ya interineti', // REVIEW-i18n
+    retry: 'Ongera ugerageze', // REVIEW-i18n
+    sheet: 'Urupapuro {current} kuri {total}', // REVIEW-i18n
+    goTo: 'Jya ku cyiciro {number}: {name}', // REVIEW-i18n
+    progress: 'Aho ugeze', // REVIEW-i18n
+    sceneAlt:
+      "Igishushanyo cya 3D cy'umurongo w'uruganda: ibiraro byakirirwamo amatungo, umurongo wo hejuru aho inyama ziriho ibirango zigenzurirwa, icyumba gikonjesha, aho bakatira n'ikamyo ikonjesha.", // REVIEW-i18n
+  },
+  Cuts: {
+    species: "Ubwoko bw'inyama", // REVIEW-i18n
+    choose: 'Hitamo igice', // REVIEW-i18n
+    perKg: '{price} ku kilo', // REVIEW-i18n
+    notListed: 'Ntabwo biri ku rutonde ubu.', // REVIEW-i18n
+    nothingYet: "Nta biciro by'ubu bwoko biratangazwa.", // REVIEW-i18n
+    other: 'Ibindi bihari', // REVIEW-i18n
+    liveNote:
+      "Ibi ni ibiciro byo kudandaza. Ingano y'ibihari igaragazwa mu byiciro, igahinduka nko buri munota.", // REVIEW-i18n
+    offline: "Ibiciro n'ibihari ntibiboneka ubu.", // REVIEW-i18n
+    photoAlt: '{name}, ku ruhande', // REVIEW-i18n
+    photoSoon: 'Ifoto iraje vuba', // REVIEW-i18n
+    closeUpAlt: '{cut}, ifoto ya hafi', // REVIEW-i18n
+    packingLabel: 'Ipaki', // REVIEW-i18n
+    packing: 'Ipaki ifunze idafite umwuka, yishyurwa ku biro nyakuri', // REVIEW-i18n
+    storageLabel: 'Ububiko', // REVIEW-i18n
+    handling: {
+      separate: "Bitandukanywa n'ingurube", // REVIEW-i18n
+      nonHalal: 'Si halali, bibikwa ukwabyo', // REVIEW-i18n
     },
-    goat: {
-      name: "Inyama y'ihene",
-      cuts: "Inyamaswa yose, ibice bibiri, bine n'ibice bito.", // REVIEW-i18n
+    animal: {
+      beef: 'Inka', // REVIEW-i18n
+      goat: 'Ihene', // REVIEW-i18n
+      mutton: 'Intama', // REVIEW-i18n
+      poultry: 'Inkoko', // REVIEW-i18n
+      pork: 'Ingurube', // REVIEW-i18n
+      rabbit: 'Urukwavu', // REVIEW-i18n
     },
-    mutton: {
-      name: "Inyama y'intama",
-      cuts: "Inyamaswa yose, ibice bibiri, bine n'ibice bito.", // REVIEW-i18n
+    availability: {
+      in_stock: 'Birahari', // REVIEW-i18n
+      low: 'Bisigaye bike', // REVIEW-i18n
+      out: 'Byashize', // REVIEW-i18n
     },
-    poultry: {
-      name: "Inyama y'inkoko",
-      cuts: 'Inkoko yose cyangwa ibice byayo.', // REVIEW-i18n
+    region: {
+      neck: 'Ijosi', // REVIEW-i18n
+      shoulder: 'Urutugu', // REVIEW-i18n
+      rack: 'Imbavu zo hejuru', // REVIEW-i18n
+      loin: 'Umugongo', // REVIEW-i18n
+      leg: 'Ukuguru', // REVIEW-i18n
+      ham: 'Ikibero', // REVIEW-i18n
+      breast: 'Igituza', // REVIEW-i18n
+      belly: 'Inda', // REVIEW-i18n
+      hock: 'Akaguru', // REVIEW-i18n
+      shank: 'Shank', // REVIEW-i18n
+      sirloin: 'Sirloin', // REVIEW-i18n
+      ribeye: 'Ribeye', // REVIEW-i18n
+      brisket: 'Brisket', // REVIEW-i18n
+      chuck: 'Chuck', // REVIEW-i18n
+      round: 'Round', // REVIEW-i18n
+      ribs: 'Imbavu', // REVIEW-i18n
+      chickenBreast: 'Igituza', // REVIEW-i18n
+      thigh: 'Ikibero', // REVIEW-i18n
+      drumstick: 'Drumstick', // REVIEW-i18n
+      wing: 'Ibaba', // REVIEW-i18n
+      back: 'Umugongo', // REVIEW-i18n
+    },
+    about: {
+      neck: 'Inyama ziryoshye zo ku ijosi, nziza mu isosi no mu isupu.', // REVIEW-i18n
+      shoulder: 'Inyama zo ku rutugu, zoroha iyo zitetswe buhoro.', // REVIEW-i18n
+      rack: "Igice cy'imbavu, cyiza ku kotsa.", // REVIEW-i18n
+      loin: 'Inyama zoroshye zo ku mugongo, nziza ku kotsa.', // REVIEW-i18n
+      leg: "Igice kinini cy'ukuguru kw'inyuma, cyiza ku kotsa no mu isosi.", // REVIEW-i18n
+      ham: "Ikibero cy'inyuma, cyotswa cyose cyangwa gikatwamo ibisate.", // REVIEW-i18n
+      breast: "Igice cyo hasi cy'igituza, cyiza iyo gitetswe buhoro.", // REVIEW-i18n
+      belly: "Inyama zo ku nda zivanze n'ibinure, zitekwa buhoro cyangwa zigakarangwa.", // REVIEW-i18n
+      hock: "Igice cyo hejuru y'ikinono, cyiza mu isupu no mu isosi.", // REVIEW-i18n
+      shank: "Igice cyo hasi cy'ukuguru, kiryoha iyo gitetswe igihe kirekire.", // REVIEW-i18n
+      sirloin: 'Inyama zoroshye zo hasi ku mugongo, nziza ku kotsa.', // REVIEW-i18n
+      ribeye: "Inyama zo ku mbavu zivanze n'ibinure bike, nziza ku kotsa.", // REVIEW-i18n
+      brisket: 'Inyama zo hasi ku gituza, ziryoha iyo zitetswe buhoro.', // REVIEW-i18n
+      chuck: 'Inyama zo ku rutugu, nziza mu isosi no gusya.', // REVIEW-i18n
+      round: "Inyama zidafite ibinure byinshi zo ku kibero cy'inyuma.", // REVIEW-i18n
+      ribs: 'Imbavu zifite inyama, zotswa cyangwa zigatekwa buhoro.', // REVIEW-i18n
+      chickenBreast: 'Inyama zera zidafite ibinure, zishya vuba.', // REVIEW-i18n
+      thigh: "Inyama z'ikibero ziryoshye, zigumana umutobe.", // REVIEW-i18n
+      drumstick: "Igice cyo hasi cy'ukuguru, cyiza gikaranze cyangwa cyokeje.", // REVIEW-i18n
+      wing: 'Amababa afite uruhu, meza akaranze cyangwa yokeje.', // REVIEW-i18n
+      back: 'Igice gifite amagufwa menshi, cyiza mu isupu.', // REVIEW-i18n
     },
   },
   Delivery: {
@@ -95,6 +180,22 @@ const rw = {
     kigali: 'Umujyi wa Kigali',
     southern: "Intara y'Amajyepfo",
     pickup: 'Gufatira ku ruganda (Kamonyi)', // REVIEW-i18n
+  },
+  Supply: {
+    title: 'Abo tugemurira', // REVIEW-i18n
+    retail: {
+      title: "Amaduka n'amaboucherie", // REVIEW-i18n
+      body: 'Ingano zo kudandaza, zifatirwa ku ruganda cyangwa zigezwa aho mukorera mu makamyo akonjesha.', // REVIEW-i18n
+    },
+    wholesale: {
+      title: "Abaranguza n'abakwirakwiza", // REVIEW-i18n
+      body: "Ibicuruzwa byinshi ku masosiyete n'amakoperative yanditswe afite TIN.", // REVIEW-i18n
+    },
+    hospitality: {
+      title: "Amahoteli, resitora n'ibigo", // REVIEW-i18n
+      body: "Mutubwire amasaha mwakiriraho, n'ibicuruzwa bya halal bigomba gutandukanywa.", // REVIEW-i18n
+    },
+    soon: 'Kwiyandikisha kuri interineti bizatangira vuba.', // REVIEW-i18n
   },
   Footer: {
     copyright: '© {year} HUMURA Trading Ltd',

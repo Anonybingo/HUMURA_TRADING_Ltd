@@ -4,21 +4,22 @@ Read from the hosted HUMURA project (Postgres 17.12) with the security, performa
 
 - run 1: 2026-12-21 07:40 UTC, after migrations 1-11
 - run 2: 2026-12-21 23:10 UTC, after migration 12
+- run 3: 2026-12-25 06:46 UTC, after migrations 13 (public species list) and 14 (pork on)
 
 No ERROR-level finding. No finding points at a missing RLS policy, an exposed table, a mutable `search_path` or an
 unguarded function.
 
 ## Summary
 
-| Advisor                                                                                                                                                                      | Level | Run 1 | Run 2 | Disposition                                   |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- | ----- | ----- | --------------------------------------------- |
-| [rls_enabled_no_policy](https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy)                                                           | INFO  | 2     | 2     | by design                                     |
-| [anon_security_definer_function_executable](https://supabase.com/docs/guides/database/database-linter?lint=0028_anon_security_definer_function_executable)                   | WARN  | 1     | 1     | by design                                     |
-| [authenticated_security_definer_function_executable](https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable) | WARN  | 23    | 23    | by design                                     |
-| [unindexed_foreign_keys](https://supabase.com/docs/guides/database/database-linter?lint=0001_unindexed_foreign_keys)                                                         | INFO  | 14    | 0     | fixed by migration 12                         |
-| [unused_index](https://supabase.com/docs/guides/database/database-linter?lint=0005_unused_index)                                                                             | INFO  | 29    | 40    | expected: the database has had no traffic yet |
-| [multiple_permissive_policies](https://supabase.com/docs/guides/database/database-linter?lint=0006_multiple_permissive_policies)                                             | WARN  | 6     | 6     | accepted                                      |
-| health                                                                                                                                                                       |       | 0     | 0     |                                               |
+| Advisor                                                                                                                                                                      | Level | Run 1 | Run 2 | Run 3 | Disposition                                   |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- | ----- | ----- | ----- | --------------------------------------------- |
+| [rls_enabled_no_policy](https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy)                                                           | INFO  | 2     | 2     | 2     | by design                                     |
+| [anon_security_definer_function_executable](https://supabase.com/docs/guides/database/database-linter?lint=0028_anon_security_definer_function_executable)                   | WARN  | 1     | 1     | 1     | by design                                     |
+| [authenticated_security_definer_function_executable](https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable) | WARN  | 23    | 23    | 23    | by design                                     |
+| [unindexed_foreign_keys](https://supabase.com/docs/guides/database/database-linter?lint=0001_unindexed_foreign_keys)                                                         | INFO  | 14    | 0     | 0     | fixed by migration 12                         |
+| [unused_index](https://supabase.com/docs/guides/database/database-linter?lint=0005_unused_index)                                                                             | INFO  | 29    | 40    | 39    | expected: the database has had no traffic yet |
+| [multiple_permissive_policies](https://supabase.com/docs/guides/database/database-linter?lint=0006_multiple_permissive_policies)                                             | WARN  | 6     | 6     | 6     | accepted                                      |
+| health                                                                                                                                                                       |       | 0     | 0     | 0     |                                               |
 
 ## Security
 
@@ -37,8 +38,7 @@ It returns, per species and cut: the three names (en/rw/fr), the lowest **retail
 temperature and a coarse availability flag (`in_stock`, `low` under 20 kg, `out`), for published products in active,
 unexpired batches of active species. It does not return wholesale or hospitality prices, exact stock or batch codes.
 
-**Decision for you:** it does show retail prices to anonymous visitors. If you would rather hide prices until a client
-is approved, remove `retail_price_rwf` from the function in a new migration and update the test that covers it.
+**Decided (owner, 2026-12):** retail prices stay public on the landing page.
 
 ### authenticated_security_definer_function_executable (WARN, 23)
 
@@ -109,11 +109,11 @@ leading column.
 
 `10_schema_security` now fails if any foreign key in `public` lacks an index that starts with its columns in order.
 
-### unused_index (INFO, 40)
+### unused_index (INFO, 39 in run 3; 40 in run 2)
 
 Postgres counts index scans since the last statistics reset and the database has had no traffic, so every index shows
 as unused. The count rose from 29 to 40 because run 2 also counts the 14 new indexes and no longer counts the 3
-replaced ones. Do not drop any of them now. Re-check after at least 30 days of real traffic:
+replaced ones. Run 3 lists 39: `products_published_idx` has been used by the public preview since. Do not drop any of them now. Re-check after at least 30 days of real traffic:
 
 ```sql
 select relname, indexrelname, idx_scan, pg_size_pretty(pg_relation_size(indexrelid)) as size

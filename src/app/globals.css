@@ -98,13 +98,6 @@
   background-size: 32px 32px;
 }
 
-/* The blueprint is drawn 960 units wide; on phones its text would shrink to about 5px. */
-@media (max-width: 639px) {
-  .blueprint-label {
-    font-size: 34px;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

@@ -4,8 +4,10 @@ Web platform for HUMURA Trading Ltd (Kamonyi District, Rwanda): fresh-meat proce
 storage and distribution. One Next.js codebase for the public site, sign-in and onboarding, client
 portal, gate app, factory console and help centre.
 
-**Status: Phase 1 of 6** (foundation, database, security baseline, design system). What is in it and how to
-check it: [docs/PHASE_1.md](docs/PHASE_1.md).
+**Status: Phase 2 of 6.** Phase 1 (foundation, database, security baseline, design system):
+[docs/PHASE_1.md](docs/PHASE_1.md). Phase 2 (3D cold-chain landing page and cut explorer):
+[docs/PHASE_2.md](docs/PHASE_2.md). Adding the species photographs:
+[docs/IMAGE_ASSETS.md](docs/IMAGE_ASSETS.md).
 
 ## Quick start
 
@@ -18,7 +20,7 @@ cp .env.example .env.local        # Windows PowerShell: Copy-Item .env.example .
 pnpm dev                          # http://localhost:3000
 ```
 
-Supabase keys are optional in Phase 1: the public pages do not read the database yet.
+Supabase keys are optional: without them the landing page lists species with no prices or stock.
 
 ## Scripts
 
@@ -41,7 +43,7 @@ src/app/[locale]/   pages (en, rw, fr), error and offline screens
 src/app/sw.ts       service worker (caches build files and offline pages only)
 src/proxy.ts        locale routing, Content-Security-Policy, cache headers, cookie refresh
 src/components/     design system (ui/, domain/) and site parts
-src/lib/            security (CSP), env validation, formatting, Supabase helpers
+src/lib/            security (CSP), env validation, data access, catalog, device tiers, Supabase helpers
 src/messages/       translations (en is the source of truth)
 supabase/           migrations, pgTAP tests, demo seed, CLI config
 scripts/            database test harness, hygiene and review scripts
@@ -52,7 +54,8 @@ docs/               phase notes, database notes, advisor findings
 
 `src/proxy.ts` is not an authorization boundary. It sets headers, routes locales and refreshes cookies.
 Authorization is enforced next to the data: Postgres row-level security with column-level grants, RPC
-functions that check the caller's role and MFA level, and (from Phase 3) a server-only data access layer.
+functions that check the caller's role and MFA level, and a server-only data access layer (started in Phase 2
+with the public catalog).
 Protected areas get a per-request nonce CSP; public pages get a static CSP so they stay statically rendered.
 
 ## Troubleshooting
