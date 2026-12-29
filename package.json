@@ -26,7 +26,7 @@
     "db:checksums": "bash scripts/db/check-migration-checksums.sh"
   },
   "dependencies": {
-    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource-variable/jetbrains-mono": "^6.0.0",
     "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
     "@react-three/drei": "10.7.9",
     "@react-three/fiber": "9.8.2",
