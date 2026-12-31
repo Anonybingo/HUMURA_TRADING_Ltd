@@ -5,21 +5,22 @@ Read from the hosted HUMURA project (Postgres 17.12) with the security, performa
 - run 1: 2026-12-21 07:40 UTC, after migrations 1-11
 - run 2: 2026-12-21 23:10 UTC, after migration 12
 - run 3: 2026-12-25 06:46 UTC, after migrations 13 (public species list) and 14 (pork on)
+- run 4: 2026-12-31 08:45 UTC, after migration 15 (Phase 3 account self-service)
 
 No ERROR-level finding. No finding points at a missing RLS policy, an exposed table, a mutable `search_path` or an
 unguarded function.
 
 ## Summary
 
-| Advisor                                                                                                                                                                      | Level | Run 1 | Run 2 | Run 3 | Disposition                                   |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- | ----- | ----- | ----- | --------------------------------------------- |
-| [rls_enabled_no_policy](https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy)                                                           | INFO  | 2     | 2     | 2     | by design                                     |
-| [anon_security_definer_function_executable](https://supabase.com/docs/guides/database/database-linter?lint=0028_anon_security_definer_function_executable)                   | WARN  | 1     | 1     | 1     | by design                                     |
-| [authenticated_security_definer_function_executable](https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable) | WARN  | 23    | 23    | 23    | by design                                     |
-| [unindexed_foreign_keys](https://supabase.com/docs/guides/database/database-linter?lint=0001_unindexed_foreign_keys)                                                         | INFO  | 14    | 0     | 0     | fixed by migration 12                         |
-| [unused_index](https://supabase.com/docs/guides/database/database-linter?lint=0005_unused_index)                                                                             | INFO  | 29    | 40    | 39    | expected: the database has had no traffic yet |
-| [multiple_permissive_policies](https://supabase.com/docs/guides/database/database-linter?lint=0006_multiple_permissive_policies)                                             | WARN  | 6     | 6     | 6     | accepted                                      |
-| health                                                                                                                                                                       |       | 0     | 0     | 0     |                                               |
+| Advisor                                                                                                                                                                      | Level | Run 1 | Run 2 | Run 3 | Run 4 | Disposition                                   |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- | ----- | ----- | ----- | ----- | --------------------------------------------- |
+| [rls_enabled_no_policy](https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy)                                                           | INFO  | 2     | 2     | 2     | 2     | by design                                     |
+| [anon_security_definer_function_executable](https://supabase.com/docs/guides/database/database-linter?lint=0028_anon_security_definer_function_executable)                   | WARN  | 1     | 1     | 1     | 1     | by design                                     |
+| [authenticated_security_definer_function_executable](https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable) | WARN  | 23    | 23    | 23    | 25    | by design                                     |
+| [unindexed_foreign_keys](https://supabase.com/docs/guides/database/database-linter?lint=0001_unindexed_foreign_keys)                                                         | INFO  | 14    | 0     | 0     | 0     | fixed by migration 12                         |
+| [unused_index](https://supabase.com/docs/guides/database/database-linter?lint=0005_unused_index)                                                                             | INFO  | 29    | 40    | 39    | 39    | expected: the database has had no traffic yet |
+| [multiple_permissive_policies](https://supabase.com/docs/guides/database/database-linter?lint=0006_multiple_permissive_policies)                                             | WARN  | 6     | 6     | 6     | 6     | accepted                                      |
+| health                                                                                                                                                                       |       | 0     | 0     | 0     | 0     |                                               |
 
 ## Security
 
@@ -40,9 +41,9 @@ unexpired batches of active species. It does not return wholesale or hospitality
 
 **Decided (owner, 2026-12):** retail prices stay public on the landing page.
 
-### authenticated_security_definer_function_executable (WARN, 23)
+### authenticated_security_definer_function_executable (WARN, 25)
 
-These 23 functions are the application's RPC API, so signed-in users must be able to call them. Each one starts with
+These 25 functions are the application's RPC API, so signed-in users must be able to call them. Each one starts with
 its own gate. `_require_role` checks the role first and then requires MFA (aal2) for staff.
 
 | Function                                                                                                        | Who passes the gate                                                                        |
@@ -61,12 +62,14 @@ its own gate. `_require_role` checks the role first and then requires MFA (aal2)
 | `record_catch_weight(p_order_item_id, p_actual_kg)`                                                             | super_admin, factory_manager                                                               |
 | `register_gate_device(p_label)`                                                                                 | super_admin                                                                                |
 | `request_refund(p_payment_id, p_amount_rwf, p_reason)`                                                          | super_admin, finance_officer (second approver required)                                    |
+| `request_business_review(p_payload)`                                                                            | an approved client, for their own business (sends it back for review)                      |
 | `reserve_order_stock(p_zone_id, p_slot_id, p_delivery_address, p_payment_method, p_items, p_client_request_id)` | approved clients                                                                           |
 | `revoke_gate_device(p_device_id)`                                                                               | super_admin                                                                                |
 | `set_client_status(p_profile_id, p_action, p_reason)`                                                           | super_admin                                                                                |
 | `set_staff_role(p_profile_id, p_role)`                                                                          | super_admin                                                                                |
 | `submit_client_onboarding(p_payload)`                                                                           | the signed-in client whose account is incomplete or rejected                               |
 | `unlock_delivery_pin(p_order_id, p_note)`                                                                       | super_admin, dispatcher                                                                    |
+| `update_my_delivery_details(p_payload)`                                                                         | an approved client, for their own delivery details only                                    |
 | `verify_delivery_pin(p_delivery_number, p_pin, p_device_token)`                                                 | gate_officer, dispatcher, super_admin                                                      |
 | `verify_gate_code(p_device_token, p_code, p_direction, p_method, p_vehicle_plate, p_note)`                      | gate_officer, super_admin (plus a valid enrolled device token)                             |
 | `verify_manual_payment(p_payment_id, p_approve, p_note)`                                                        | super_admin, finance_officer                                                               |
@@ -75,7 +78,7 @@ Advisors only see that a function is callable. They do not look inside it. These
 
 - `10_schema_security` pins the execution surface (anon: exactly one function; no `_*` or `tg_*` function is
   executable by any API role; every SECURITY DEFINER function pins `search_path` to empty).
-- `60_rpc_authorization_matrix` calls every one of the 19 non-public RPCs with NULL arguments as two different
+- `60_rpc_authorization_matrix` calls every exposed RPC that needs a role or an approved account (21 today) with NULL arguments as two different
   signed-in users who have no role and no approved account (one who has not finished onboarding, one awaiting
   approval). Every call must be refused by the function's own gate (`42501` or `28000` with an `HM_*` message) before any
   argument is looked at. A positive control proves the probe flags an RPC that has no gate. A future RPC that forgets
@@ -109,11 +112,11 @@ leading column.
 
 `10_schema_security` now fails if any foreign key in `public` lacks an index that starts with its columns in order.
 
-### unused_index (INFO, 39 in run 3; 40 in run 2)
+### unused_index (INFO, 39 in runs 3 and 4; 40 in run 2)
 
 Postgres counts index scans since the last statistics reset and the database has had no traffic, so every index shows
 as unused. The count rose from 29 to 40 because run 2 also counts the 14 new indexes and no longer counts the 3
-replaced ones. Run 3 lists 39: `products_published_idx` has been used by the public preview since. Do not drop any of them now. Re-check after at least 30 days of real traffic:
+replaced ones. Runs 3 and 4 list 39: `products_published_idx` has been used by the public preview since. Do not drop any of them now. Re-check after at least 30 days of real traffic:
 
 ```sql
 select relname, indexrelname, idx_scan, pg_size_pretty(pg_relation_size(indexrelid)) as size
@@ -149,9 +152,9 @@ and update the tests that name the policies.
 
 ## Health
 
-No findings in either run.
+No findings in any run.
 
 ## Re-run
 
-Re-run all three advisors after Phase 3 (real sign-in and MFA flows) and after Phase 5 (payments and factory
-operations), and again after the first 30 days of production traffic.
+Run 4 covers the Phase 3 change. Re-run all three after Phase 5 (payments and factory operations), and again after
+the first 30 days of production traffic.

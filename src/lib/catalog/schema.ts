@@ -2,7 +2,7 @@
  * Shape of the public catalog preview (`get_public_catalog_preview`). Rows are validated before use and
  * reduced to the few fields the landing page renders; anything else is dropped by zod.
  */
-import { z } from 'zod';
+import { z } from '@/lib/zod';
 import type { AppLocale } from '@/i18n/routing';
 
 const key = z.string().regex(/^[a-z][a-z0-9_-]{1,31}$/);

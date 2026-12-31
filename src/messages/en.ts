@@ -2,6 +2,8 @@
  * English is the source of truth for the message shape. `rw.ts` and `fr.ts` are checked against it at
  * compile time (missing or extra keys fail `pnpm typecheck`).
  */
+import account from './account/en';
+
 const en = {
   Metadata: {
     title: 'HUMURA Trading Ltd | Fresh meat and cold chain, Kamonyi',
@@ -10,11 +12,13 @@ const en = {
       'HUMURA Trading Ltd processes, inspects, chills and delivers fresh meat from Kamonyi to butcheries, hotels, restaurants and wholesalers in Kigali and across Rwanda.',
   },
   Common: {
+    loading: 'Loading…',
     skipToContent: 'Skip to content',
     location: 'Kamonyi District, Rwanda',
     tagline: 'Fresh meat, kept cold.',
   },
   Nav: {
+    signIn: 'Sign in',
     main: 'Main',
     coldChain: 'Cold chain',
     products: 'Products',
@@ -198,6 +202,7 @@ const en = {
     soon: 'Online registration opens soon.',
   },
   Footer: {
+    privacy: 'Privacy notice',
     copyright: '© {year} HUMURA Trading Ltd',
   },
   NotFound: {
@@ -215,6 +220,7 @@ const en = {
     body: 'Check your connection and try again. Pages that need live data cannot be shown offline.',
     retry: 'Try again',
   },
+  ...account,
 };
 
 export type Messages = typeof en;

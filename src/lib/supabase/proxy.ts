@@ -1,6 +1,7 @@
 import { createServerClient, type SetAllCookies } from '@supabase/ssr';
 import type { NextRequest, NextResponse } from 'next/server';
 import { publicEnv } from '@/lib/env';
+import { sessionCookieOptions } from './cookies';
 
 type CookiesToSet = Parameters<SetAllCookies>[0];
 
@@ -23,6 +24,7 @@ export async function refreshSupabaseSession(
   let cacheHeaders: Record<string, string> = {};
 
   const client = createServerClient(supabase.url, supabase.key, {
+    cookieOptions: sessionCookieOptions(),
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll: (cookies, headers) => {

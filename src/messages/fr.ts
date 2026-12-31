@@ -1,3 +1,4 @@
+import account from './account/fr';
 import type { Messages } from './en';
 
 const fr = {
@@ -8,11 +9,13 @@ const fr = {
       'HUMURA Trading Ltd transforme, inspecte, refroidit et livre de la viande fraîche depuis Kamonyi aux boucheries, hôtels, restaurants et grossistes de Kigali et de tout le Rwanda.',
   },
   Common: {
+    loading: 'Chargement…',
     skipToContent: 'Aller au contenu',
     location: 'District de Kamonyi, Rwanda',
     tagline: 'De la viande fraîche, toujours au froid.',
   },
   Nav: {
+    signIn: 'Connexion',
     main: 'Principale',
     coldChain: 'Chaîne du froid',
     products: 'Produits',
@@ -196,6 +199,7 @@ const fr = {
     soon: "L'inscription en ligne ouvrira bientôt.",
   },
   Footer: {
+    privacy: 'Confidentialité',
     copyright: '© {year} HUMURA Trading Ltd',
   },
   NotFound: {
@@ -213,6 +217,7 @@ const fr = {
     body: 'Vérifiez votre connexion puis réessayez. Les pages qui nécessitent des données à jour ne sont pas disponibles hors ligne.',
     retry: 'Réessayer',
   },
+  ...account,
 } satisfies Messages;
 
 export default fr;

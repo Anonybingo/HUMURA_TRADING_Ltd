@@ -5,6 +5,8 @@ import { readFileSync } from 'node:fs';
 const FILES = [
   'src/messages/rw.ts',
   'src/messages/fr.ts',
+  'src/messages/account/rw.ts',
+  'src/messages/account/fr.ts',
   'supabase/migrations/20261219001000_reference_data.sql',
 ];
 

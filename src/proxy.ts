@@ -43,8 +43,8 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    // Pages only: skip API routes, Next internals and anything with a file extension.
-    '/((?!api|_next|_vercel|.*\\..*).*)',
+    // Pages only: skip API routes, the (unlocalised) auth callback, Next internals and files.
+    '/((?!api|_next|_vercel|auth/callback|.*\\..*).*)',
     // Protected surfaces are always covered, even when a segment contains a dot.
     '/(en|rw|fr)/(auth|portal|gate|admin)/:path*',
   ],

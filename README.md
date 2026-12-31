@@ -4,9 +4,10 @@ Web platform for HUMURA Trading Ltd (Kamonyi District, Rwanda): fresh-meat proce
 storage and distribution. One Next.js codebase for the public site, sign-in and onboarding, client
 portal, gate app, factory console and help centre.
 
-**Status: Phase 2 of 6.** Phase 1 (foundation, database, security baseline, design system):
+**Status: Phase 3 of 6.** Phase 1 (foundation, database, security baseline, design system):
 [docs/PHASE_1.md](docs/PHASE_1.md). Phase 2 (3D cold-chain landing page and cut explorer):
-[docs/PHASE_2.md](docs/PHASE_2.md). Adding the species photographs:
+[docs/PHASE_2.md](docs/PHASE_2.md). Phase 3 (sign-in, onboarding, staff MFA, Factory Pass and its setup):
+[docs/PHASE_3.md](docs/PHASE_3.md). Adding the species photographs:
 [docs/IMAGE_ASSETS.md](docs/IMAGE_ASSETS.md).
 
 ## Quick start
@@ -20,7 +21,8 @@ cp .env.example .env.local        # Windows PowerShell: Copy-Item .env.example .
 pnpm dev                          # http://localhost:3000
 ```
 
-Supabase keys are optional: without them the landing page lists species with no prices or stock.
+Supabase keys are optional for the public pages (the cut explorer then has no prices or stock). Sign-in needs
+them: see [docs/PHASE_3.md](docs/PHASE_3.md).
 
 ## Scripts
 
@@ -40,6 +42,8 @@ Supabase keys are optional: without them the landing page lists species with no 
 
 ```
 src/app/[locale]/   pages (en, rw, fr), error and offline screens
+src/app/api/v1/     typed JSON API: auth, onboarding, account, admin, gate
+src/services/       QR signing, uploads, SMS
 src/app/sw.ts       service worker (caches build files and offline pages only)
 src/proxy.ts        locale routing, Content-Security-Policy, cache headers, cookie refresh
 src/components/     design system (ui/, domain/) and site parts

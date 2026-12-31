@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '@/lib/zod';
 
 /**
  * Public (browser-safe) configuration. NEXT_PUBLIC_* values are inlined into the client bundle, so

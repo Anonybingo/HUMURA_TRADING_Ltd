@@ -48,7 +48,7 @@ select tests.clear_authentication();
 -- 3: the probe cannot pass vacuously
 select cmp_ok((select count(*)::int from pg_proc p join pg_namespace n on n.oid = p.pronamespace
                 where n.nspname = 'public' and p.prosecdef and has_function_privilege('authenticated', p.oid, 'EXECUTE')),
-              '>=', 20, 'the matrix sees every SECURITY DEFINER RPC that authenticated can execute (23 today)');
+              '>=', 20, 'the matrix sees every SECURITY DEFINER RPC that authenticated can execute (25 today)');
 
 -- 4: positive control - an RPC without a gate must be flagged by the probe
 create function public.zz_matrix_canary() returns integer language sql security definer set search_path = '' as $$ select 1 $$;

@@ -1,3 +1,4 @@
+import account from './account/rw';
 import type { Messages } from './en';
 
 // REVIEW-i18n: the whole Kinyarwanda file needs a native-speaker review before launch. Meat, food-safety
@@ -10,11 +11,13 @@ const rw = {
       "HUMURA Trading Ltd itunganya, igenzura, ikonjesha kandi igeza inyama nshya kuva i Kamonyi ku maduka y'inyama, amahoteli, resitora n'abaranguza i Kigali no mu Rwanda hose.", // REVIEW-i18n
   },
   Common: {
+    loading: 'Birimo gutegurwa…',
     skipToContent: "Simbukira ku by'ingenzi", // REVIEW-i18n
     location: 'Akarere ka Kamonyi, Rwanda',
     tagline: 'Inyama nshya, zihora zikonje.',
   },
   Nav: {
+    signIn: 'Injira',
     main: "Ibikubiyemo by'ibanze",
     coldChain: "Uruhererekane rw'ubukonje", // REVIEW-i18n
     products: 'Ibicuruzwa',
@@ -198,6 +201,7 @@ const rw = {
     soon: 'Kwiyandikisha kuri interineti bizatangira vuba.', // REVIEW-i18n
   },
   Footer: {
+    privacy: 'Amakuru bwite',
     copyright: '© {year} HUMURA Trading Ltd',
   },
   NotFound: {
@@ -215,6 +219,7 @@ const rw = {
     body: 'Reba niba ufite murandasi, wongere ugerageze. Paji zikeneye amakuru mashya ntizishobora kugaragara udafite murandasi.', // REVIEW-i18n
     retry: 'Ongera ugerageze',
   },
+  ...account,
 } satisfies Messages;
 
 export default rw;

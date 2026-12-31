@@ -3,15 +3,10 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 import { rememberPlace, resumePlace } from '@/components/site/keep-place';
+import { LOCALE_NAMES } from '@/i18n/names';
 import { Link, usePathname } from '@/i18n/navigation';
-import { routing, type AppLocale } from '@/i18n/routing';
+import { routing } from '@/i18n/routing';
 import { cn } from '@/lib/utils';
-
-const NAMES: Record<AppLocale, string> = {
-  en: 'English',
-  rw: 'Ikinyarwanda',
-  fr: 'Français',
-};
 
 export function LanguageSwitcher() {
   const active = useLocale();
@@ -38,7 +33,7 @@ export function LanguageSwitcher() {
               }}
               hrefLang={locale}
               lang={locale}
-              aria-label={NAMES[locale]}
+              aria-label={LOCALE_NAMES[locale]}
               aria-current={locale === active ? 'true' : undefined}
               className={cn(
                 'block min-w-9 rounded px-2 py-1.5 text-center font-mono text-xs font-semibold uppercase focus-visible:outline-2 focus-visible:outline-ring',

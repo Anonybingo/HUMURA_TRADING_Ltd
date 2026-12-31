@@ -110,3 +110,22 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Factory Pass: brushed stainless strip, and the blueprint hatch where the QR will go. */
+@utility pass-steel {
+  background-image:
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.7) 0 1px, transparent 1px 3px),
+    linear-gradient(
+      180deg,
+      var(--color-steel-200),
+      var(--color-ice-100) 45%,
+      var(--color-steel-300)
+    );
+}
+
+@utility pass-hatch {
+  background-color: var(--color-ice-100);
+  background-image:
+    repeating-linear-gradient(45deg, rgb(12 74 110 / 0.09) 0 1px, transparent 1px 8px),
+    repeating-linear-gradient(-45deg, rgb(12 74 110 / 0.09) 0 1px, transparent 1px 8px);
+}

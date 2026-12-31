@@ -2,7 +2,7 @@
  * Which photographs exist in public/images/species and where the cut pins sit on them. next.config.ts
  * lists the folder at build time, so adding a photo needs no code change. See docs/IMAGE_ASSETS.md.
  */
-import { z } from 'zod';
+import { z } from '@/lib/zod';
 import { CUT_REGIONS, type Point } from './cuts';
 
 export const PHOTO_PATH = '/images/species';
